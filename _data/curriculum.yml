@@ -49,7 +49,7 @@ domains:
         blurb: Open your browser's developer tools and see every request an app makes — including the ones it shouldn't.
         status: published
         level: Beginner
-        labs: 5
+        labs: 6
         needs:
           - "Chrome or Edge (for DevTools)"
           - "Your site from Module 0"

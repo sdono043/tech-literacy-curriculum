@@ -23,10 +23,11 @@ By the end of this module, a learner should be able to:
 5. Inspect a TLS certificate and explain the chain of trust (root CA → intermediate → leaf)
 6. Filter network traffic to isolate API calls (Fetch/XHR) from static asset loads
 7. Identify an API request's payload and response, and reason about what data is being transmitted
-8. Evaluate whether a web application is following the secure pattern of keeping API keys server-side, by inspecting outbound browser requests for exposed credentials
-9. Verify a "silent success" from a live third-party data feed (e.g., a function that returns "no problem found") against an independent ground-truth source, rather than assuming a quiet result is a correct one
-10. Reason about live data as time-varying — recognize that a state observed during debugging (e.g., an active outage) may no longer hold by the time a fix ships, and that this must be accounted for rather than treated as a static test fixture
-11. Apply this workflow to a real, self-built project rather than a hypothetical example
+8. Find the JSON data feed behind a real web page, read its structure (objects, arrays, nesting), and judge whether it's reliable enough to build on
+9. Evaluate whether a web application is following the secure pattern of keeping API keys server-side, by inspecting outbound browser requests for exposed credentials
+10. Verify a "silent success" from a live third-party data feed (e.g., a function that returns "no problem found") against an independent ground-truth source, rather than assuming a quiet result is a correct one
+11. Reason about live data as time-varying — recognize that a state observed during debugging (e.g., an active outage) may no longer hold by the time a fix ships, and that this must be accounted for rather than treated as a static test fixture
+12. Apply this workflow to a real, self-built project rather than a hypothetical example
 
 ## Lab 1: Reading the Waterfall (Static Site Warm-Up)
 
@@ -86,7 +87,79 @@ By the end of this module, a learner should be able to:
 - How is this fundamentally the same mechanism as loading an image, just carrying structured data instead?
 - What does the Method tell you about the intent of the request (reading vs. writing data)?
 
-## Lab 4: Verifying a Live Data Feed — When "No Problem Found" Might Mean "Broken"
+## Lab 4: Find the Data Feed Behind a Page — Reading JSON
+
+**Goal:** Find the hidden data feed a real website uses, read its JSON, and turn it into an address you can open on its own. This is the first step in deciding whether a site's data could feed an app of your own.
+
+**Why this lab exists:** It came from a real question while building a sports pick'em app: *"Where could we get college lacrosse schedules and scores?"* The official sports-data service the app already used only covered football and basketball. ESPN's scoreboard shows lacrosse, so the question became whether its data could be read by a program, not just by a person. The answer was in the Network tab, but getting there took three wrong turns, and the wrong turns are the useful part.
+
+### What JSON is
+
+JSON (JavaScript Object Notation) is plain text that programs use to pass structured data. It's made of two building blocks:
+
+- **Objects**, in curly braces: named values, like `{"name": "Duke", "score": "14"}`
+- **Arrays**, in square brackets: ordered lists, like `[game1, game2, game3]`
+
+They nest. A day's scoreboard is an object holding an array of games; each game holds an array of teams; each team holds its name and score. A web page is built for **people** (layout, ads, pictures); JSON is the same information built for **programs**. Almost every modern site loads its content as JSON and then draws the page from it, which is why the Network tab can show you a site's raw data.
+
+### Steps
+
+1. Open the page that shows the data you want. For this lab, use a sport's scoreboard on espn.com (for example, Men's College Basketball → Scores). **Not the home page:** the home page doesn't load a full scoreboard, so there's nothing useful to find there.
+2. Open DevTools (right-click → **Inspect**) → **Network** tab. Make sure **Fetch/XHR** is selected.
+3. **Check the filter box is empty.** If text is left over from earlier (in the source session it said `cluster-1`), the list hides almost everything. The status bar shows how many requests match: "0 / 499 requests" means 499 loaded and the filter is hiding all of them.
+4. Press **Esc** to close the Console drawer at the bottom. Its red and yellow messages are mostly ad-tracker noise and don't matter here.
+5. **Change the date** in the page's date strip (click the next day). Many pages build the *first* view straight into the page itself, so no data request appears on first load. Changing the date forces a fresh request, which is the one you want to catch.
+6. Type `scoreboard` in the filter box. The list shrinks from hundreds of rows (ads, tracking pixels, analytics) to a handful.
+7. Pick the row that's the **right size** for a day of data: here, a `scoreboard?…` request of about 28 kB. Rows of 0.0–0.3 kB are tracking pings.
+8. Click it and open the **Preview** tab (not Headers). You'll see an expandable tree: `leagues`, `events` → `0` → `name: "Duke Blue Devils at Florida Gators"`, `date`, `competitions` → `competitors` (each with `homeAway`, team and `score`). That tree is the JSON.
+9. Right-click the row → **Copy** → **Copy URL** (or find **Request URL** on the Headers tab).
+10. Paste the URL into a new tab. The same data appears as raw text, starting `{"leagues":[…`. Tick **Pretty-print** if Chrome offers it. You've now found an address that returns data without the page around it.
+
+### Read the address
+
+```
+https://site.web.api.espn.com          ← a data server (note: not www.espn.com)
+  /apis/site/v2/sports
+  /basketball                          ← the sport
+  /mens-college-basketball             ← the league
+  /scoreboard                          ← what you want: games + scores
+  ?dates=20261201                      ← which day (YYYYMMDD)
+  &tz=America/New_York                 ← times in Eastern
+  &region=us&lang=en&contentorigin=espn&calendartype=offdays&includeModules=videos
+                                       ← website extras a program wouldn't need
+```
+
+Everything after the `?` is the **query string**: options passed as `name=value` pairs, joined with `&`. Once you see the pattern, you can predict other addresses. Swap the sport and league and the same address returns lacrosse:
+
+```
+https://site.web.api.espn.com/apis/site/v2/sports/lacrosse/mens-college-lacrosse/scoreboard?dates=20260425
+```
+
+Try it, and try removing the "website extras". The data should still come back. That's how you learn which parts of an address actually matter.
+
+### Judge the feed
+
+Finding a feed isn't the same as being able to rely on it. Check it the way you'd check any source:
+
+| Question | How to check | What the source session found |
+|---|---|---|
+| Does it have what you need? | Look for one real game you know about | Teams, start times, TV channel and final scores: yes. Betting lines appeared too (`odds`, "provided by DraftKings") |
+| Is it complete? | Compare the count of games with the page | The scoreboard defaults to featured games; options like `groups=` change how many come back |
+| Is it official? | Look for documentation, a sign-up page, terms of use | No. It's an **undocumented** feed for ESPN's own site |
+| Is it stable? | Ask: who promised it would keep working? | Nobody. It can change or be blocked without notice |
+| Does it fit every case? | Test the edges | Out of season, lacrosse returned games with no details at all. Cricket returned one match unless you asked for a single specific day |
+
+**Key insight for learners:** an official API (with a key, documentation and terms) is a promise. A hidden feed is a convenience. Hobby apps use hidden feeds all the time, but responsibly: build a fallback (in the source app, typing games in by hand), keep requests light, and use an official source wherever one exists. The pick'em app kept its official football and basketball source and used ESPN only for the sports nothing official covered.
+
+**Discussion prompts:**
+
+- Why did nothing show up until the date was changed? What does that tell you about how the page was built?
+- The ESPN home page made about 500 requests. Roughly how many of them were the content you came for? What were the rest doing?
+- What's the difference between `www.espn.com` and `site.web.api.espn.com`, and why might a company use separate addresses for its pages and its data?
+- If an app depended on this feed and ESPN changed it tomorrow, what would break, and what would you want the app to do instead of breaking?
+- When is it fine to use a site's hidden data feed, and when isn't it?
+
+## Lab 5: Verifying a Live Data Feed — When "No Problem Found" Might Mean "Broken"
 
 **Goal:** Learn to distinguish a correct negative result from a silently broken one, using a real feature that consumes a live third-party data feed.
 
@@ -106,9 +179,9 @@ Many features are built to detect a *bad* condition and stay quiet otherwise: a 
 - Why is a feature that reports "everything is fine" fundamentally harder to test than one that reports an error?
 - What are three different failure modes that could all produce the same "no banner" UI result, and how would the Network tab distinguish between them?
 - This app depends on a live external system it doesn't control. What does that imply about how much you can trust a single observation, versus needing to check again later?
-- How is a tile-based geospatial API (coordinates encoded in the URL, area-based results) similar to and different from the JSON request/response pattern from Lab 3?
+- How is a tile-based geospatial API (coordinates encoded in the URL, area-based results) similar to and different from the JSON request/response pattern from Labs 3 and 4?
 
-## Lab 5 (Capstone): Audit Your Own Project for Exposed Secrets
+## Lab 6 (Capstone): Audit Your Own Project for Exposed Secrets
 
 **Goal:** Apply everything above to answer a real security question about a real, self-built application: *is my API key exposed to the browser?*
 
@@ -145,6 +218,8 @@ This lab is most effective when run against a project the learner actually built
 - I can explain what a TLS certificate chain verifies and identify a CA in a real cert
 - I can isolate API/XHR traffic from static asset traffic using DevTools filters
 - I can identify a request's payload and response body
+- I can find the JSON feed behind a web page, read its objects and arrays, and explain what each part of its address does
+- I can explain the difference between an official API and an undocumented feed, and why that matters before building on one
 - I can distinguish an empty-but-successful response from a failed, timed-out, or never-fired request, even when the visible UI result looks the same
 - I can independently verify a "no problem found" result against an external ground-truth source rather than trusting the UI alone
 - I can determine, for a real deployed app, whether an API key or auth token is exposed client-side
@@ -156,5 +231,6 @@ This lab is most effective when run against a project the learner actually built
 - Consider pairing this module with a short primer on CORS, since Sec-Fetch-Site/cross-site headers came up naturally in the live session and are a common point of confusion
 - Consider a follow-on module on the **Application** tab (localStorage/sessionStorage/cookies) — flagged as a natural next step but not yet built out
 - Consider tying this into the policy framework deliverable: "why should organizations onboarding transitioning veterans into tech roles care about this kind of literacy" as a bridge between the curriculum and capstone policy argument
-- Consider a follow-on module/lab on polling and refresh intervals (how often a live feed like an outage map actually updates, and what that implies for how "fresh" a quiet result really is) — flagged by Lab 4's live-data timing discussion but not yet built out
-- Source session used for this draft: navy2010.com (static site warm-up) + sleddawg-fitness (capstone API/secrets audit) + windsor-swan (Lab 4, live outage-feed verification, July 2026)
+- Consider a follow-on module/lab on polling and refresh intervals (how often a live feed like an outage map actually updates, and what that implies for how "fresh" a quiet result really is) — flagged by Lab 5's live-data timing discussion but not yet built out
+- Consider a follow-on lab that turns a found feed into a working import: a small script that fetches the JSON on a schedule and saves only the fields the app needs (the next step the source session took)
+- Source session used for this draft: navy2010.com (static site warm-up) + sleddawg-fitness (capstone API/secrets audit) + windsor-swan (Lab 5, live outage-feed verification, July 2026) + a sports pick'em app (Lab 4, finding ESPN's scoreboard JSON for new sports, December 2026)
