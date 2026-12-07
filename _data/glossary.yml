@@ -173,6 +173,10 @@
   def: "A SQL instruction that combines rows from two tables using a shared key — for example, showing each position next to its owner's email."
   module: modules/05-databases-sql-fundamentals.md
 
+- term: JSON
+  def: "Plain text that programs use to pass structured data: named values in curly braces, lists in square brackets, nested inside each other. Most websites load their content as JSON and then draw the page from it."
+  module: modules/02-network-appsec-literacy.md
+
 - term: JWT
   aliases: [JWTs, JSON Web Token]
   def: "A signed digital pass the app sends with every request to prove who you are. Anyone can read it, but nobody can change it without breaking the signature."
@@ -227,6 +231,11 @@
   aliases: [push notifications, web push]
   def: "A message an app sends to your device even when you don't have the site open."
   module: modules/10-push-notifications.md
+
+- term: Query string
+  aliases: [query strings]
+  def: "The part of a web address after the question mark: options passed as name=value pairs joined by &, like ?dates=20261201&tz=America/New_York."
+  module: modules/02-network-appsec-literacy.md
 
 - term: PWA
   aliases: [PWAs, Progressive Web App, Progressive Web Apps]
