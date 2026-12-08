@@ -25,8 +25,8 @@ away.
 Two real moments make the lessons concrete. An import reported **"Imported 95, skipped 2"** — and
 understanding *why* 2 were skipped (they were duplicates by name, already present) is the whole
 lesson in **idempotency**. And on the neighbor map, the system had to decide that a sign-up named
-**"Jay"** and a public record named **"James Amato"** were the **same household** — a fuzzy
-**name-matching** problem with real traps (nicknames, spouses, middle names).
+**"Jay"** and a public record named **"James Calloway"** were the **same household** — a fuzzy
+**name-matching** problem with real traps (nicknames, spouses, middle names). (The names in this module are made up, to protect the real residents' privacy.)
 
 ## Learning Objectives
 
@@ -87,7 +87,7 @@ deciding when two names are the **same person**, and names resist it:
   start of "James," so a naive "is one a prefix of the other?" check fails. The real system needed
   a small **nickname table** (Jay→James, Bob→Robert, …) on top of prefix matching.
 - **Prefix nicknames:** "Sam"/"Samuel" *do* share a prefix, so those match differently than Jay/James.
-- **Multi-person entries:** a ticket record "Rachel & James Amato" is **two** people in one
+- **Multi-person entries:** a ticket record "Rachel & James Calloway" is **two** people in one
   string; it must be split before matching, or "Jay" (James) never lines up with the "James"
   buried inside it.
 - **Whose name wins:** the resident typed "Jay" the way they want to be shown, so the sign-up name
@@ -95,7 +95,7 @@ deciding when two names are the **same person**, and names resist it:
 - **Last-name safety:** a shared first-name nickname must still require the **same last name**, or
   you'd merge two unrelated families.
 
-The correct result — showing **"Jay & Rachel Amato"** for that home — required *all* of those
+The correct result — showing **"Jay & Rachel Calloway"** for that home — required *all* of those
 rules together. Get one wrong and you either duplicate a person or merge two who aren't the same.
 
 ### False merge vs. false split — and which is worse
@@ -138,13 +138,15 @@ a migration you don't actually trust.
 
 **Goal:** Experience why "same person?" resists simple rules.
 
+> **See it on a map:** the practice app's **Neighbor map** builds each household's name from three sources: sign-ups, picnic tickets, and the owner on a (fictional) county parcel record, loaded as GeoJSON. Click a lot to see each matching decision, and switch the four rules below on and off to watch households merge and split. Lots 4, 6 and 8 Birch Lane and 3 and 5 Heron Way are the interesting ones.
+
 **Steps:** For each pair, decide **same person** or **not**, and state the rule that decides it:
 
-1. "Sam" (sign-up) vs. "Samuel Reyes" (record), same address.
-2. "Jay" (sign-up) vs. "James Amato" (record), same address.
+1. "Sam" (sign-up) vs. "Samuel Brandt" (record), same address.
+2. "Jay" (sign-up) vs. "James Calloway" (record), same address.
 3. "Jay Smith" vs. "Jay Jones", same address.
-4. "Rachel & James Amato" (ticket) vs. "Jay Amato" (sign-up), same address.
-5. "Ann Merideth" vs. "Ann Merideth Donovan", same address.
+4. "Rachel & James Calloway" (ticket) vs. "Jay Calloway" (sign-up), same address.
+5. "Ann Whitley" vs. "Ann Whitley Moore", same address.
 
 Then write the **minimal set of rules** that gets all five right (hint: it needs *prefix match*,
 *a nickname table*, *split multi-person strings*, and *require same last name*).
@@ -157,6 +159,8 @@ Then write the **minimal set of rules** that gets all five right (hint: it needs
 ## Lab 3: Idempotency and verification
 
 **Goal:** Internalize "safe to re-run" and "always verify."
+
+> **Try it in the practice app:** sign in to the [Maple Hollow practice app](../labs/commons.html) as **Alex (admin)** and open **Admin → Import services from the old mailing list**. Run the import, read the summary, then run it again. Then turn off **Skip vendors that already exist**, run it once more, and look at the **Local services** list on the Marketplace.
 
 **Steps:**
 
@@ -187,4 +191,4 @@ Then write the **minimal set of rules** that gets all five right (hint: it needs
 - Consider a hands-on with a real messy CSV (encoding issues, duplicate rows) and a small script to clean it, for learners heading toward data roles.
 - Consider a short companion on **entity resolution** as the formal name for the Lab 2 problem, with a note on how larger systems use it.
 - Consider connecting provenance to the privacy module (knowing a record's origin is also a privacy and consent concern).
-- Source session used for this draft: windsor-swan's mailing-list → Firestore migration (`adminImportServices` / `adminImportKidBusinesses`, idempotent, `source:"migrated"`), the real "Imported 95, skipped 2" / "Imported 7, skipped 2" runs, and the `mergeHouseholdNames` name-matching work that resolved sign-up "Jay" + record "James Amato" + ticket "Rachel & James Amato" into "Jay & Rachel Amato."
+- Source session used for this draft: windsor-swan's mailing-list → Firestore migration (`adminImportServices` / `adminImportKidBusinesses`, idempotent, `source:"migrated"`), the real "Imported 95, skipped 2" / "Imported 7, skipped 2" runs, and the `mergeHouseholdNames` name-matching work that resolved sign-up "Jay" + record "James Calloway" + ticket "Rachel & James Calloway" into "Jay & Rachel Calloway."

@@ -80,3 +80,37 @@
     - { t: "Nothing; send everything by email instead", why: "Push is the right channel for instant alerts. Just keep the lock-screen text generic." }
   answer: 1
   explain: "Lock screens are public. Generic body, private details behind the unlock — a Module 12 privacy choice."
+
+# ---- Maple Hollow practice app ----
+- after: "Lab 2"
+  type: find
+  q: "In the practice app, get a **marketplace alert** sent, then open it with **Show original**. What's the value of its `List-Unsubscribe-Post` header?"
+  steps:
+    - "Signed in as **Riley**, go to **Home** and turn on *Email me when a new marketplace listing is approved*"
+    - "Post a listing, switch to **Alex (admin)**, and approve it on **Admin**"
+    - "Open **Mail**, click the *New in the marketplace* message, then **Show original**"
+    - "Compare it with the approval email. Which one has no unsubscribe headers, and why?"
+  link: { href: "/labs/commons.html#home", text: "Open the practice app" }
+  accept: ['"?(list-unsubscribe-post: ?)?list-unsubscribe=one-click"?']
+  answer: "List-Unsubscribe=One-Click"
+  placeholder: "The header's value"
+  near:
+    - { re: '.*https?://.*|.*mailto:.*', msg: "That's the List-Unsubscribe header (the links). Look at the line right below it." }
+  how: "The alert's headers include `List-Unsubscribe: <https://…>, <mailto:…>` and, on the next line, `List-Unsubscribe-Post: List-Unsubscribe=One-Click`."
+  explain: "List-Unsubscribe=One-Click. Together, the two headers let Gmail and other mail apps show their own Unsubscribe button. The approval email has neither: it's transactional, a one-time reply to something the person asked for."
+
+- after: "Bounces"
+  type: find
+  q: "The practice app's **Mail** tab has a bounce from the retired carrier SMS gateway. What **Status** code does its delivery report give?"
+  steps:
+    - "Open the practice app's **Mail** tab"
+    - "Open *Undelivered Mail Returned to Sender*"
+    - "Find the `Status:` line in the delivery report"
+  link: { href: "/labs/commons.html#mail", text: "Open the mail tab" }
+  accept: ['"?(status:? )?5\.1\.1"?']
+  answer: "5.1.1"
+  placeholder: "x.x.x"
+  near:
+    - { re: '550', msg: "550 is the server's reply code. The delivery report's Status line uses the three-part x.x.x format." }
+  how: "The report says `Status: 5.1.1`, which means the mailbox doesn't exist. A 5.x.x status is a permanent failure (a hard bounce)."
+  explain: "5.1.1, a hard bounce. The address will never work again, so a good system stops sending to it."

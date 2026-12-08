@@ -1,0 +1,1042 @@
+{
+ "type": "FeatureCollection",
+ "name": "Lindenrock County parcels \u2014 Maple Hollow subdivision (FICTIONAL practice data)",
+ "source": "Lindenrock County Assessor open data (fictional). Every name, address and value here is made up.",
+ "streets": [
+  {
+   "name": "Birch Lane",
+   "lat": 39.82886
+  },
+  {
+   "name": "Heron Way",
+   "lat": 39.82774
+  }
+ ],
+ "features": [
+  {
+   "type": "Feature",
+   "id": "LRC-0401",
+   "properties": {
+    "parcel_id": "LRC-0401",
+    "situs_address": "2 Birch Lane",
+    "owner_name": "Riley Park",
+    "land_use": "Single family",
+    "year_built": 1955,
+    "acres": 0.67,
+    "assessed_value": 363500,
+    "last_sale_year": 2001
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5813,
+       39.82892
+      ],
+      [
+       -98.5807,
+       39.82892
+      ],
+      [
+       -98.5807,
+       39.82942
+      ],
+      [
+       -98.5813,
+       39.82942
+      ],
+      [
+       -98.5813,
+       39.82892
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0402",
+   "properties": {
+    "parcel_id": "LRC-0402",
+    "situs_address": "4 Birch Lane",
+    "owner_name": "James Calloway",
+    "land_use": "Single family",
+    "year_built": 1962,
+    "acres": 0.67,
+    "assessed_value": 325500,
+    "last_sale_year": 2012
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5807,
+       39.82892
+      ],
+      [
+       -98.5801,
+       39.82892
+      ],
+      [
+       -98.5801,
+       39.82942
+      ],
+      [
+       -98.5807,
+       39.82942
+      ],
+      [
+       -98.5807,
+       39.82892
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0403",
+   "properties": {
+    "parcel_id": "LRC-0403",
+    "situs_address": "6 Birch Lane",
+    "owner_name": "Samuel Brandt",
+    "land_use": "Single family",
+    "year_built": 1969,
+    "acres": 0.67,
+    "assessed_value": 287500,
+    "last_sale_year": 2023
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5801,
+       39.82892
+      ],
+      [
+       -98.5795,
+       39.82892
+      ],
+      [
+       -98.5795,
+       39.82942
+      ],
+      [
+       -98.5801,
+       39.82942
+      ],
+      [
+       -98.5801,
+       39.82892
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0404",
+   "properties": {
+    "parcel_id": "LRC-0404",
+    "situs_address": "8 Birch Lane",
+    "owner_name": "Jay Smith",
+    "land_use": "Single family",
+    "year_built": 1976,
+    "acres": 0.67,
+    "assessed_value": 249500,
+    "last_sale_year": 1999
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5795,
+       39.82892
+      ],
+      [
+       -98.5789,
+       39.82892
+      ],
+      [
+       -98.5789,
+       39.82942
+      ],
+      [
+       -98.5795,
+       39.82942
+      ],
+      [
+       -98.5795,
+       39.82892
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0405",
+   "properties": {
+    "parcel_id": "LRC-0405",
+    "situs_address": "10 Birch Lane",
+    "owner_name": "Elena Vasquez",
+    "land_use": "Single family",
+    "year_built": 1983,
+    "acres": 0.67,
+    "assessed_value": 373000,
+    "last_sale_year": 2010
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5789,
+       39.82892
+      ],
+      [
+       -98.5783,
+       39.82892
+      ],
+      [
+       -98.5783,
+       39.82942
+      ],
+      [
+       -98.5789,
+       39.82942
+      ],
+      [
+       -98.5789,
+       39.82892
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0406",
+   "properties": {
+    "parcel_id": "LRC-0406",
+    "situs_address": "12 Birch Lane",
+    "owner_name": "Thomas & Grace Greer",
+    "land_use": "Single family",
+    "year_built": 1990,
+    "acres": 0.67,
+    "assessed_value": 335000,
+    "last_sale_year": 2021
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5783,
+       39.82892
+      ],
+      [
+       -98.5777,
+       39.82892
+      ],
+      [
+       -98.5777,
+       39.82942
+      ],
+      [
+       -98.5783,
+       39.82942
+      ],
+      [
+       -98.5783,
+       39.82892
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0407",
+   "properties": {
+    "parcel_id": "LRC-0407",
+    "situs_address": "1 Birch Lane",
+    "owner_name": "Owen Fairbanks",
+    "land_use": "Single family",
+    "year_built": 1997,
+    "acres": 0.67,
+    "assessed_value": 297000,
+    "last_sale_year": 1997
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5813,
+       39.8283
+      ],
+      [
+       -98.5807,
+       39.8283
+      ],
+      [
+       -98.5807,
+       39.8288
+      ],
+      [
+       -98.5813,
+       39.8288
+      ],
+      [
+       -98.5813,
+       39.8283
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0408",
+   "properties": {
+    "parcel_id": "LRC-0408",
+    "situs_address": "3 Birch Lane",
+    "owner_name": "Lucia Moreno",
+    "land_use": "Single family",
+    "year_built": 2004,
+    "acres": 0.67,
+    "assessed_value": 259000,
+    "last_sale_year": 2008
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5807,
+       39.8283
+      ],
+      [
+       -98.5801,
+       39.8283
+      ],
+      [
+       -98.5801,
+       39.8288
+      ],
+      [
+       -98.5807,
+       39.8288
+      ],
+      [
+       -98.5807,
+       39.8283
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0409",
+   "properties": {
+    "parcel_id": "LRC-0409",
+    "situs_address": "5 Birch Lane",
+    "owner_name": "Birchwood Rentals LLC",
+    "land_use": "Residential rental",
+    "year_built": 1951,
+    "acres": 0.67,
+    "assessed_value": 382500,
+    "last_sale_year": 2019
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5801,
+       39.8283
+      ],
+      [
+       -98.5795,
+       39.8283
+      ],
+      [
+       -98.5795,
+       39.8288
+      ],
+      [
+       -98.5801,
+       39.8288
+      ],
+      [
+       -98.5801,
+       39.8283
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0410",
+   "properties": {
+    "parcel_id": "LRC-0410",
+    "situs_address": "7 Birch Lane",
+    "owner_name": "Harold Kim",
+    "land_use": "Single family",
+    "year_built": 1958,
+    "acres": 0.67,
+    "assessed_value": 344500,
+    "last_sale_year": 1995
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5795,
+       39.8283
+      ],
+      [
+       -98.5789,
+       39.8283
+      ],
+      [
+       -98.5789,
+       39.8288
+      ],
+      [
+       -98.5795,
+       39.8288
+      ],
+      [
+       -98.5795,
+       39.8283
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0411",
+   "properties": {
+    "parcel_id": "LRC-0411",
+    "situs_address": "9 Birch Lane",
+    "owner_name": "Morgan Lee & Dana Lee",
+    "land_use": "Single family",
+    "year_built": 1965,
+    "acres": 0.67,
+    "assessed_value": 306500,
+    "last_sale_year": 2006
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5789,
+       39.8283
+      ],
+      [
+       -98.5783,
+       39.8283
+      ],
+      [
+       -98.5783,
+       39.8288
+      ],
+      [
+       -98.5789,
+       39.8288
+      ],
+      [
+       -98.5789,
+       39.8283
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0412",
+   "properties": {
+    "parcel_id": "LRC-0412",
+    "situs_address": "11 Birch Lane",
+    "owner_name": "Nadia Petrova",
+    "land_use": "Single family",
+    "year_built": 1972,
+    "acres": 0.67,
+    "assessed_value": 268500,
+    "last_sale_year": 2017
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5783,
+       39.8283
+      ],
+      [
+       -98.5777,
+       39.8283
+      ],
+      [
+       -98.5777,
+       39.8288
+      ],
+      [
+       -98.5783,
+       39.8288
+      ],
+      [
+       -98.5783,
+       39.8283
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0413",
+   "properties": {
+    "parcel_id": "LRC-0413",
+    "situs_address": "2 Heron Way",
+    "owner_name": "Marcus & Eve Holloway",
+    "land_use": "Single family",
+    "year_built": 1979,
+    "acres": 0.67,
+    "assessed_value": 392000,
+    "last_sale_year": 1993
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5813,
+       39.8278
+      ],
+      [
+       -98.5807,
+       39.8278
+      ],
+      [
+       -98.5807,
+       39.8283
+      ],
+      [
+       -98.5813,
+       39.8283
+      ],
+      [
+       -98.5813,
+       39.8278
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0414",
+   "properties": {
+    "parcel_id": "LRC-0414",
+    "situs_address": "4 Heron Way",
+    "owner_name": "Ruth Adeyemi",
+    "land_use": "Single family",
+    "year_built": 1986,
+    "acres": 0.67,
+    "assessed_value": 354000,
+    "last_sale_year": 2004
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5807,
+       39.8278
+      ],
+      [
+       -98.5801,
+       39.8278
+      ],
+      [
+       -98.5801,
+       39.8283
+      ],
+      [
+       -98.5807,
+       39.8283
+      ],
+      [
+       -98.5807,
+       39.8278
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0415",
+   "properties": {
+    "parcel_id": "LRC-0415",
+    "situs_address": "6 Heron Way",
+    "owner_name": "Peter Lindgren",
+    "land_use": "Single family",
+    "year_built": 1993,
+    "acres": 0.67,
+    "assessed_value": 316000,
+    "last_sale_year": 2015
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5801,
+       39.8278
+      ],
+      [
+       -98.5795,
+       39.8278
+      ],
+      [
+       -98.5795,
+       39.8283
+      ],
+      [
+       -98.5801,
+       39.8283
+      ],
+      [
+       -98.5801,
+       39.8278
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0416",
+   "properties": {
+    "parcel_id": "LRC-0416",
+    "situs_address": "8 Heron Way",
+    "owner_name": "Isabel Cruz",
+    "land_use": "Single family",
+    "year_built": 2000,
+    "acres": 0.67,
+    "assessed_value": 278000,
+    "last_sale_year": 1991
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5795,
+       39.8278
+      ],
+      [
+       -98.5789,
+       39.8278
+      ],
+      [
+       -98.5789,
+       39.8283
+      ],
+      [
+       -98.5795,
+       39.8283
+      ],
+      [
+       -98.5795,
+       39.8278
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0417",
+   "properties": {
+    "parcel_id": "LRC-0417",
+    "situs_address": "10 Heron Way",
+    "owner_name": "Frank Osei",
+    "land_use": "Single family",
+    "year_built": 2007,
+    "acres": 0.67,
+    "assessed_value": 240000,
+    "last_sale_year": 2002
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5789,
+       39.8278
+      ],
+      [
+       -98.5783,
+       39.8278
+      ],
+      [
+       -98.5783,
+       39.8283
+      ],
+      [
+       -98.5789,
+       39.8283
+      ],
+      [
+       -98.5789,
+       39.8278
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0418",
+   "properties": {
+    "parcel_id": "LRC-0418",
+    "situs_address": "12 Heron Way",
+    "owner_name": "Wendell Price",
+    "land_use": "Single family",
+    "year_built": 1954,
+    "acres": 0.67,
+    "assessed_value": 363500,
+    "last_sale_year": 2013
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5783,
+       39.8278
+      ],
+      [
+       -98.5777,
+       39.8278
+      ],
+      [
+       -98.5777,
+       39.8283
+      ],
+      [
+       -98.5783,
+       39.8283
+      ],
+      [
+       -98.5783,
+       39.8278
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0419",
+   "properties": {
+    "parcel_id": "LRC-0419",
+    "situs_address": "1 Heron Way",
+    "owner_name": "Alex Rivera",
+    "land_use": "Single family",
+    "year_built": 1961,
+    "acres": 0.67,
+    "assessed_value": 325500,
+    "last_sale_year": 2024
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5813,
+       39.82718
+      ],
+      [
+       -98.5807,
+       39.82718
+      ],
+      [
+       -98.5807,
+       39.82768
+      ],
+      [
+       -98.5813,
+       39.82768
+      ],
+      [
+       -98.5813,
+       39.82718
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0420",
+   "properties": {
+    "parcel_id": "LRC-0420",
+    "situs_address": "3 Heron Way",
+    "owner_name": "Hollow Oak Holdings LLC",
+    "land_use": "Residential rental",
+    "year_built": 1968,
+    "acres": 0.67,
+    "assessed_value": 287500,
+    "last_sale_year": 2000
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5807,
+       39.82718
+      ],
+      [
+       -98.5801,
+       39.82718
+      ],
+      [
+       -98.5801,
+       39.82768
+      ],
+      [
+       -98.5807,
+       39.82768
+      ],
+      [
+       -98.5807,
+       39.82718
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0421",
+   "properties": {
+    "parcel_id": "LRC-0421",
+    "situs_address": "5 Heron Way",
+    "owner_name": "Robert Lindqvist",
+    "land_use": "Single family",
+    "year_built": 1975,
+    "acres": 0.67,
+    "assessed_value": 249500,
+    "last_sale_year": 2011
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5801,
+       39.82718
+      ],
+      [
+       -98.5795,
+       39.82718
+      ],
+      [
+       -98.5795,
+       39.82768
+      ],
+      [
+       -98.5801,
+       39.82768
+      ],
+      [
+       -98.5801,
+       39.82718
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0422",
+   "properties": {
+    "parcel_id": "LRC-0422",
+    "situs_address": "7 Heron Way",
+    "owner_name": "Carmen & Luis Ortega",
+    "land_use": "Single family",
+    "year_built": 1982,
+    "acres": 0.67,
+    "assessed_value": 373000,
+    "last_sale_year": 2022
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5795,
+       39.82718
+      ],
+      [
+       -98.5789,
+       39.82718
+      ],
+      [
+       -98.5789,
+       39.82768
+      ],
+      [
+       -98.5795,
+       39.82768
+      ],
+      [
+       -98.5795,
+       39.82718
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0423",
+   "properties": {
+    "parcel_id": "LRC-0423",
+    "situs_address": "9 Heron Way",
+    "owner_name": "Abigail Stone",
+    "land_use": "Single family",
+    "year_built": 1989,
+    "acres": 0.67,
+    "assessed_value": 335000,
+    "last_sale_year": 1998
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5789,
+       39.82718
+      ],
+      [
+       -98.5783,
+       39.82718
+      ],
+      [
+       -98.5783,
+       39.82768
+      ],
+      [
+       -98.5789,
+       39.82768
+      ],
+      [
+       -98.5789,
+       39.82718
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0424",
+   "properties": {
+    "parcel_id": "LRC-0424",
+    "situs_address": "11 Heron Way",
+    "owner_name": "Victor Han",
+    "land_use": "Single family",
+    "year_built": 1996,
+    "acres": 0.67,
+    "assessed_value": 297000,
+    "last_sale_year": 2009
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5783,
+       39.82718
+      ],
+      [
+       -98.5777,
+       39.82718
+      ],
+      [
+       -98.5777,
+       39.82768
+      ],
+      [
+       -98.5783,
+       39.82768
+      ],
+      [
+       -98.5783,
+       39.82718
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LRC-0399",
+   "properties": {
+    "parcel_id": "LRC-0399",
+    "situs_address": "Maple Hollow Green",
+    "owner_name": "Maple Hollow Civic Association",
+    "land_use": "Common area",
+    "year_built": null,
+    "acres": 2.9,
+    "assessed_value": 0,
+    "last_sale_year": 1961
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -98.5825,
+       39.82718
+      ],
+      [
+       -98.58138,
+       39.82718
+      ],
+      [
+       -98.58138,
+       39.82942
+      ],
+      [
+       -98.5825,
+       39.82942
+      ],
+      [
+       -98.5825,
+       39.82718
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

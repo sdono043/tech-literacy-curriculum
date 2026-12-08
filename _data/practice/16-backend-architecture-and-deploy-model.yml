@@ -65,3 +65,29 @@
     - { t: "DNS propagated", why: "No addresses changed — only code." }
   answer: 1
   explain: "Two files in one commit, two pipelines, two go-live times. The rule: if a PR touches function code or rules, merging isn't the deploy."
+
+# ---- Maple Hollow practice app ----
+- after: "Lab 4"
+  type: choice
+  q: "In the practice app's Console, `mapleHollow.direct.write(\"listings\", …)` fails with `PERMISSION_DENIED` while the rules are **Locked**, but posting a listing through the form works. Why?"
+  options:
+    - { t: "The form uses a different database", why: "Same database. Look at the Backend log: the form's write is labeled Path B." }
+    - "The form calls a function (Path B), which writes with a trusted credential and does its own checks. The rules only govern direct writes (Path A)."
+    - { t: "The Console is blocked from making network requests", why: "The Console can make requests. The rules refused this one." }
+  answer: 1
+  explain: "Rules guard Path A. Functions are governed by their own code. Open the rules and the same Console line publishes a listing with no validation or review, which is why locked rules matter."
+
+- after: "Lab 5"
+  type: find
+  q: "Replay the incident in the practice app. Merge pull request #7, then visit **Garden Club** *before* deploying functions. What **error code** does the Backend log show for `recordView`?"
+  steps:
+    - "In the practice app, open **Under the hood → Deploys** and click **Merge pull request**"
+    - "When Garden Club appears in the menu, click it"
+    - "Back on **Under the hood**, read the newest red line in the **Backend log** (or check the DevTools Console)"
+    - "Now run the functions deploy and visit Garden Club again"
+  link: { href: "/labs/commons.html#hood", text: "Open the practice app" }
+  accept: ['"?invalid[- _]?argument"?']
+  answer: "invalid-argument"
+  placeholder: "The error code"
+  how: "The log line reads `invalid-argument: Unknown page \"garden-club\". Allowed pages (functions v12): home, marketplace, map`. The frontend shipped on merge; the function's allow-list didn't."
+  explain: "invalid-argument. The live function (v12) didn't know the new page yet. After `firebase deploy --only functions`, v13 accepts it, with no code change at all."

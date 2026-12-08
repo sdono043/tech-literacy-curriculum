@@ -34,29 +34,29 @@ time through — each track builds on the vocabulary of the one before it.
 
 Status key: ✅ published · ✍️ drafted · 🔜 planned
 
-| # | Module | Track | Status | Sourced from |
+| # | Module | Track | Status | What you'll learn |
 |---|---|---|---|---|
-| 00 | [Before You Start — Set Up GitHub & Ship Your First Change](modules/00-before-you-start-github.md) | Start here | ✍️ | This site's own build: branch → pull request → merge → live on GitHub Pages |
-| 01 | [DNS & Domain Configuration](modules/01-dns-domain-configuration.md) | 1 | ✅ | Buying `vet-tech.org`, pointing it at GitHub Pages; the custom-domain work on `windsor-swan` |
-| 02 | [Network & Application Security Literacy](modules/02-network-appsec-literacy.md) | 1 | ✅ | Chrome DevTools against `navy2010.com`, `sleddawg-fitness`, `windsor-swan`, and ESPN's scoreboard feed (sports pick'em app) |
-| 03 | [Git & GitHub — Version Control](modules/03-git-github-version-control.md) | 1 | ✍️ | `retire-time` — branches, commits, pull requests, and GitHub Pages auto-deploy |
-| 04 | [Frontend Fundamentals — HTML, CSS & JavaScript](modules/04-frontend-fundamentals.md) | 1 | ✍️ | `retire-time` — how browsers render; HTML structure, CSS tokens & dark mode, responsive layout |
-| 05 | [Databases 101 — From Spreadsheets to SQL](modules/05-databases-sql-fundamentals.md) | 2 | ✍️ | `retire-time` — why databases exist, relational tables, and what SQL does |
-| 06 | [Supabase Deep Dive](modules/06-supabase-deep-dive.md) | 2 | ✍️ | `retire-time` — Postgres + Auth + Edge Functions + pg_cron; tables, Row Level Security, migrations |
-| 07 | [Authentication — How Sign-In Actually Works](modules/07-authentication-how-signin-works.md) | 2 | ✍️ | `retire-time` — OAuth 2.0, JWTs, sessions, and the client/server security boundary |
-| 08 | [Serverless Edge Functions — Code Without Servers](modules/08-serverless-edge-functions.md) | 2 | ✍️ | `retire-time` — when you need backend logic, environment variables, and CORS |
-| 09 | [Progressive Web Apps — Websites as Apps](modules/09-progressive-web-apps.md) | 3 | ✍️ | `retire-time` — manifests, service workers, Add to Home Screen, iOS vs. Android |
-| 10 | [Push Notifications — Reaching Users Off-Site](modules/10-push-notifications.md) | 3 | ✍️ | `retire-time` — VAPID keys, PushManager, and server-side web-push (the price-alert system) |
-| 11 | [Scheduled Jobs — Automation Inside the Database](modules/11-scheduled-jobs-automation.md) | 3 | ✍️ | `retire-time` — pg_cron, pg_net, and market-hours logic without an external server |
-| 12 | [Data Privacy — What Never Leaves the Server](modules/12-data-privacy-sensitive-data.md) | 3 | ✍️ | `retire-time` — SSN/sensitive data, data minimization, parsing a W2 without storing it |
-| 13 | [Role-Based Access Control — Admin vs. User](modules/13-role-based-access-control.md) | 4 | ✍️ | `retire-time` — RBAC, SECURITY DEFINER functions, why client-side checks are UX not security |
-| 14 | [Analytics & Dashboards — Understanding Your Users](modules/14-analytics-understanding-your-users.md) | 4 | ✍️ | `retire-time` — activation, retention, feature adoption; SQL that answers product questions |
-| 15 | [Financial App Domain Concepts](modules/15-financial-app-domain-concepts.md) | 4 | ✍️ | `retire-time` — capital gains, wash-sale rule, ETF substitutes, disclaimers |
-| 16 | [Backend Architecture & the Deploy Model](modules/16-backend-architecture-and-deploy-model.md) | 5 | ✍️ | `windsor-swan` (Firebase) — the five pieces, the two paths to data, and the deploy matrix |
-| 17 | [Web Application Vulnerabilities: XSS & Input Validation](modules/17-web-vulnerabilities-xss.md) | 5 | ✍️ | `windsor-swan` — a real stored XSS bug: "how would I exploit that — can I test it on my own accounts?" |
-| 18 | [Data Pipelines & Migration](modules/18-data-pipelines-migration.md) | 5 | ✍️ | `windsor-swan` — migrating a mailing list into a database; "it said 2 skipped"; matching "Jay" to "James" |
-| 19 | [Email & Notification Deliverability](modules/19-email-notification-deliverability.md) | 5 | ✍️ | `windsor-swan` — transactional vs. opt-in email, unsubscribe headers, app passwords, carrier gateways |
-| 20 | [Capstone — Shipping Software with an AI Agent](modules/20-capstone-shipping-with-ai.md) | 5 | ✍️ | `windsor-swan` — building & shipping a full neighborhood platform through review and PRs |
+| 00 | [Before You Start — Set Up GitHub & Ship Your First Change](modules/00-before-you-start-github.md) | Start here | ✍️ | Create a GitHub account, make a change on a branch, open a pull request, and see it go live |
+| 01 | [DNS & Domain Configuration](modules/01-dns-domain-configuration.md) | 1 | ✅ | How a domain name finds a server, DNS records, and pointing a domain at a website |
+| 02 | [Network & Application Security Literacy](modules/02-network-appsec-literacy.md) | 1 | ✅ | Reading what a website sends and receives in your browser's DevTools, and spotting security red flags |
+| 03 | [Git & GitHub — Version Control](modules/03-git-github-version-control.md) | 1 | ✍️ | Branches, commits, pull requests, and how a merge can publish a website automatically |
+| 04 | [Frontend Fundamentals — HTML, CSS & JavaScript](modules/04-frontend-fundamentals.md) | 1 | ✍️ | How browsers turn HTML, CSS, and JavaScript into a page: structure, styling, dark mode, and layouts that fit any screen |
+| 05 | [Databases 101 — From Spreadsheets to SQL](modules/05-databases-sql-fundamentals.md) | 2 | ✍️ | Why databases exist, how tables relate to each other, and how to ask questions in SQL |
+| 06 | [Supabase Deep Dive](modules/06-supabase-deep-dive.md) | 2 | ✍️ | A hosted database with built-in sign-in: tables, Row Level Security, and migrations |
+| 07 | [Authentication — How Sign-In Actually Works](modules/07-authentication-how-signin-works.md) | 2 | ✍️ | What really happens when you sign in: OAuth, tokens (JWTs), sessions, and what the browser should never be trusted with |
+| 08 | [Serverless Edge Functions — Code Without Servers](modules/08-serverless-edge-functions.md) | 2 | ✍️ | When an app needs code on a server, how to keep secrets out of the browser, and CORS |
+| 09 | [Progressive Web Apps — Websites as Apps](modules/09-progressive-web-apps.md) | 3 | ✍️ | Making a website installable like an app: manifests, service workers, and iPhone vs. Android differences |
+| 10 | [Push Notifications — Reaching Users Off-Site](modules/10-push-notifications.md) | 3 | ✍️ | How apps send alerts to your phone or computer when the site isn't open |
+| 11 | [Scheduled Jobs — Automation Inside the Database](modules/11-scheduled-jobs-automation.md) | 3 | ✍️ | Running tasks on a schedule, like checking prices every 15 minutes during market hours |
+| 12 | [Data Privacy — What Never Leaves the Server](modules/12-data-privacy-sensitive-data.md) | 3 | ✍️ | Handling sensitive data like Social Security numbers: collect less, store less, and never send it to the browser |
+| 13 | [Role-Based Access Control — Admin vs. User](modules/13-role-based-access-control.md) | 4 | ✍️ | Admin vs. regular-user access, and why hiding a button is not the same as securing it |
+| 14 | [Analytics & Dashboards — Understanding Your Users](modules/14-analytics-understanding-your-users.md) | 4 | ✍️ | Measuring whether people actually use an app: sign-ups, return visits, feature use, and the SQL behind them |
+| 15 | [Financial App Domain Concepts](modules/15-financial-app-domain-concepts.md) | 4 | ✍️ | Turning real-world finance rules into code: capital gains, the wash-sale rule, and disclaimers |
+| 16 | [Backend Architecture & the Deploy Model](modules/16-backend-architecture-and-deploy-model.md) | 5 | ✍️ | How the parts of a web app fit together, the two ways data flows, and what gets deployed where |
+| 17 | [Web Application Vulnerabilities: XSS & Input Validation](modules/17-web-vulnerabilities-xss.md) | 5 | ✍️ | How a real cross-site scripting (XSS) bug works, how to test for it safely, and how to fix it |
+| 18 | [Data Pipelines & Migration](modules/18-data-pipelines-migration.md) | 5 | ✍️ | Moving data from one system to another without losing or duplicating records |
+| 19 | [Email & Notification Deliverability](modules/19-email-notification-deliverability.md) | 5 | ✍️ | Getting email delivered: transactional vs. marketing mail, unsubscribe rules, and sender authentication |
+| 20 | [Capstone — Shipping Software with an AI Agent](modules/20-capstone-shipping-with-ai.md) | 5 | ✍️ | Planning, reviewing, and shipping real software with an AI coding assistant |
 
 > A standalone [Firestore vs. Supabase comparison](modules/firestore-vs-supabase-comparison.md) accompanies Track 2.
 
@@ -69,8 +69,14 @@ Status key: ✅ published · ✍️ drafted · 🔜 planned
 3. Use the **Discussion Prompts** to check understanding — out loud, with a study partner, or in writing.
 4. Finish with the **Self-Check** — if you can't honestly tick a box, go back to that concept.
 
-Most modules can be done against **your own project**. If you don't have one, `windsor-swan`
-(a real, public neighborhood site) is the reference app many labs are written against.
+You don't need an app of your own. The **[Maple Hollow practice app](labs/commons.html)** is a
+made-up neighborhood site with sign-ups, a marketplace, an admin page, a neighbor map built from
+county parcel records, email, and a deliberately breakable security bug. The labs in Modules 2 and
+16–19 use it, and everything you do there stays in your browser. Add the
+[DevTools practice range](labs/devtools.html), the SQL playground in Modules 5 and 14, and each
+module's practice checks, and every lab has something real to work on. The real apps the modules
+describe are private, so you'll never need access to them. If you do have a project of your own,
+most labs work on it too.
 
 ---
 

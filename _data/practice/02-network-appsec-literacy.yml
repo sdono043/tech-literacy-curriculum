@@ -167,3 +167,21 @@
     - { re: 'authorization', msg: "Good instinct — that's the other common one. This page uses a different header." }
   how: "Under Request Headers there's `x-api-key: range-demo-key-NOT-A-REAL-KEY`."
   explain: "`x-api-key`. On a real app this is a genuine finding: anyone who opens DevTools can copy the key. The fix is to move the call to a backend function that holds the key."
+
+# ---- Maple Hollow practice app ----
+- after: "Lab 5"
+  type: find
+  q: "In the practice app, set the outage feed to **Mystery 1**. Home still says there are no outages. What **HTTP status code** does the outage request actually get back?"
+  steps:
+    - "Open the practice app's **Under the hood** tab and choose **Mystery 1** under *Power outage feed*"
+    - "Open DevTools → **Network**, then click **Home** in the app"
+    - "Find the request whose path contains `outages/` and read its **Status** column"
+    - "Then try **Mystery 2**. How many outage requests do you see?"
+  link: { href: "/labs/commons.html#hood", text: "Open the practice app" }
+  accept: ['404( not found)?']
+  answer: "404"
+  placeholder: "A three-digit code"
+  near:
+    - { re: '200', msg: "That's the Normal or Storm drill setting. Make sure Mystery 1 is selected, then reload Home." }
+  how: "The app asks for a dataset that no longer exists (`d-20261130-0600`), gets **404**, and quietly treats the error as \"no outages\". In Mystery 2 there's no outage request at all: a bug stops it from being sent."
+  explain: "404. The banner looked exactly like the healthy case. Only the Network tab showed the feed was broken, and that in Mystery 2 the app never asked at all."

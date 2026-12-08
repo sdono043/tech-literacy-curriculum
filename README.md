@@ -114,6 +114,8 @@ This curriculum is built from real sessions on real projects:
 - **sleddawg-fitness** — Strava-connected training dashboard with AI plan generation. Source for Module 2 DevTools audit lab.
 - **windsor-swan** — Neighborhood community site on GitHub Pages + Firebase. Source for Module 2's live-data verification lab and for all of Track 5 (Modules 16–20).
 
+Those projects are private. For hands-on work, learners use the **[Maple Hollow practice app](labs/commons.html)**: a fictional neighborhood site modeled on windsor-swan, with made-up residents, county parcel records and outage data, that runs entirely in the learner's browser.
+
 ---
 
 *Built with [Claude Code](https://claude.com/claude-code) — sessions on record in source project READMEs.*

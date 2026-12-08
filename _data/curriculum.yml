@@ -236,7 +236,7 @@ domains:
         level: Advanced
         labs: 5
         needs:
-          - "An app of your own on Firebase or Supabase (your Module 0 site plus a free project works)"
+          - "Nothing to install: the Maple Hollow practice app, or an app of your own"
         cost: "Free tier"
       - num: "17"
         file: modules/17-web-vulnerabilities-xss.md
@@ -246,7 +246,7 @@ domains:
         level: Advanced
         labs: 3
         needs:
-          - "An app of your own, with test accounts you control — only ever test apps you own"
+          - "The Maple Hollow practice app (built to be attacked safely), or an app you own — never test anyone else's"
         cost: "Free"
       - num: "18"
         file: modules/18-data-pipelines-migration.md
@@ -256,7 +256,7 @@ domains:
         level: Intermediate
         labs: 3
         needs:
-          - "Pen and paper or a spreadsheet — these are planning labs"
+          - "Pen and paper, plus the Maple Hollow practice app for the import and the neighbor map"
         cost: "Free"
       - num: "19"
         file: modules/19-email-notification-deliverability.md
@@ -266,7 +266,7 @@ domains:
         level: Intermediate
         labs: 3
         needs:
-          - "An email account you can view message headers in"
+          - "The Maple Hollow practice app's Mail tab, and an email account you can view headers in"
         cost: "Free"
       - num: "20"
         file: modules/20-capstone-shipping-with-ai.md

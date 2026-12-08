@@ -126,6 +126,8 @@ content isn't shown on a locked phone (a privacy choice, echoing Module 12).
 
 **Goal:** See deliverability features in actual messages.
 
+> **Warm up in the practice app:** in the [Maple Hollow practice app](../labs/commons.html), every email the app sends lands in the **Mail** tab, with a **Show original** button for the raw headers. Compare the approval email (transactional) with a marketplace alert (opt-in: turn alerts on under **Home → Your account**, then approve a listing as Alex). Also open the bounce from the retired carrier SMS gateway.
+
 **Steps:**
 
 1. In your own inbox, find a legitimate bulk/newsletter email. View its **headers** (most clients

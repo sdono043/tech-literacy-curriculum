@@ -1,8 +1,7 @@
 # Source Map — `windsor-swan`
 
-Most of this curriculum is drawn from a single real project: **Windsor Swan / "Swan's Nest"**
-(`github.com/sdono043/windsor-swan`), a working neighborhood website for Windsor Farms,
-Richmond VA — built and shipped over several weeks by someone with no prior development
+Most of this curriculum is drawn from a single real project: **`windsor-swan`**, a private,
+members-only neighborhood website — built and shipped over several weeks by someone with no prior development
 background, working through an AI coding agent via pull requests.
 
 What makes it good source material: it is a *complete, real* system — custom domain, static
@@ -21,7 +20,7 @@ which is the whole point of the TLC method.
 | 02 | Network & AppSec Literacy | `getOutages` (Dominion/KUBRA outage feed) consumed client-side | Verifying a "no outage" banner against the utility's own map — a silent-success feed |
 | 16 | Backend Architecture & Deploy Model | The branch → PR → ~1-min Pages deploy loop; `functions/index.js`, Firestore, Storage, `firestore.rules`; `createLostFound` fire-and-forget freeze; `recordView`/`siteAnalytics`; the site-analytics **stale-function deploy** incident | "PR 160 was already merged…" (merge order); "why is there no page data yet?"; "I changed it but the live site didn't change" (which command actually deploys?) |
 | 17 | Web Vulnerabilities: XSS | The fixed attribute-injection stored XSS (`escapeHtml` hardening + strict `photo.<ext>` filename); `isSafeText`, rate limits, honeypot | "How would I exploit that critical vuln? Could I test that on myself since I have three accounts?" |
-| 18 | Data Pipelines & Migration | `adminImportServices` / `adminImportKidBusinesses` (idempotent JSON import); the `mergeHouseholdNames` nickname dedup | "✓ Imported 95, skipped 2" and "it said 2 services skipped"; matching sign-up "Jay" to record "James Amato" |
+| 18 | Data Pipelines & Migration | `adminImportServices` / `adminImportKidBusinesses` (idempotent JSON import); the `mergeHouseholdNames` nickname dedup | "✓ Imported 95, skipped 2" and "it said 2 services skipped"; matching a sign-up "Jay" to a county record "James" (names changed for privacy) |
 | 19 | Email & Notification Deliverability | `sendApprovalEmail` (transactional) vs. `sendMarketplaceAlert` (opt-in); `List-Unsubscribe`; the removed AT&T carrier-SMS gateway | Transactional-vs-marketing email ethics; why `txt.att.net` hard-bounces now |
 | 20 | Capstone — Shipping with an AI agent | The entire arc: feature PRs, "process feedback," the `feedback-processed` Gmail-label workflow, documenting conventions into `CLAUDE.md` | "How do you remember that labeling structure in future cycles?" — building a durable, repeatable workflow as a non-engineer |
 
@@ -29,8 +28,11 @@ which is the whole point of the TLC method.
 
 ## A note on honesty and privacy
 
-- Labs that touch `windsor-swan` use only what is **public** about it (the site, the repo's
-  structure, the kinds of features). No resident data, email addresses, phone numbers, admin
+- Learners practice on the **[Maple Hollow practice app](../labs/commons.html)** instead: a fictional neighborhood site with the same kinds of features (sign-ups, a marketplace, admin review, a map built from county parcel records, email alerts, an outage banner) and the same XSS bug, with made-up names, addresses and data.
+- `windsor-swan` is **private**: its site and code are not open to learners, and no lab asks
+  anyone to visit or access it. Modules describe what happened there (the kinds of features,
+  the bugs, the decisions) so learners can practice the same skills on their own project or
+  on this site's practice tools. No resident data, email addresses, phone numbers, admin
   passwords, or secret keys appear in this curriculum, and none should ever be added.
 - Where a module teaches a vulnerability (Module 17), it teaches it on the learner's **own**
   accounts/app, in the spirit the original question was asked — authorized testing against
