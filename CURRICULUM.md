@@ -69,8 +69,10 @@ Status key: ✅ published · ✍️ drafted · 🔜 planned
 3. Use the **Discussion Prompts** to check understanding — out loud, with a study partner, or in writing.
 4. Finish with the **Self-Check** — if you can't honestly tick a box, go back to that concept.
 
-Most modules can be done against **your own project**. If you don't have one, `windsor-swan`
-(a real, public neighborhood site) is the reference app many labs are written against.
+Most modules can be done against **your own project**. If you don't have one yet, every
+module's built-in practice checks, the [DevTools practice range](labs/devtools.html), and the SQL
+playground in Modules 5 and 14 give you something real to work on. The example apps the modules
+describe are private, so you'll never need access to them.
 
 ---
 

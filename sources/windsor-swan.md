@@ -1,8 +1,7 @@
 # Source Map — `windsor-swan`
 
-Most of this curriculum is drawn from a single real project: **Windsor Swan / "Swan's Nest"**
-(`github.com/sdono043/windsor-swan`), a working neighborhood website for Windsor Farms,
-Richmond VA — built and shipped over several weeks by someone with no prior development
+Most of this curriculum is drawn from a single real project: **`windsor-swan`**, a private,
+members-only neighborhood website — built and shipped over several weeks by someone with no prior development
 background, working through an AI coding agent via pull requests.
 
 What makes it good source material: it is a *complete, real* system — custom domain, static
@@ -29,8 +28,10 @@ which is the whole point of the TLC method.
 
 ## A note on honesty and privacy
 
-- Labs that touch `windsor-swan` use only what is **public** about it (the site, the repo's
-  structure, the kinds of features). No resident data, email addresses, phone numbers, admin
+- `windsor-swan` is **private**: its site and code are not open to learners, and no lab asks
+  anyone to visit or access it. Modules describe what happened there (the kinds of features,
+  the bugs, the decisions) so learners can practice the same skills on their own project or
+  on this site's practice tools. No resident data, email addresses, phone numbers, admin
   passwords, or secret keys appear in this curriculum, and none should ever be added.
 - Where a module teaches a vulnerability (Module 17), it teaches it on the learner's **own**
   accounts/app, in the spirit the original question was asked — authorized testing against
