@@ -58,7 +58,7 @@ SELECT
 FROM admin_user_summary;
 ```
 
-This query answers: out of all users, what fraction has ever added a stock position? Created a retirement plan? Enabled push notifications? A feature with 5% adoption after three months is a signal — either the feature is hard to discover, the value proposition is unclear, or users don't need it. A feature at 80% adoption is a core feature.
+`admin_user_summary` is a view: a saved query that works like a table, with one row per user and counts such as `open_positions` and `plans_count`. (The [Retire Time starter kit](../starter/retire-time/) creates it.) This query answers: out of all users, what fraction has ever added a stock position? Created a retirement plan? Enabled push notifications? A feature with 5% adoption after three months is a signal — either the feature is hard to discover, the value proposition is unclear, or users don't need it. A feature at 80% adoption is a core feature.
 
 **Key insight**: adoption rate is more informative than raw usage count. 50 users using a feature is different information when total users is 60 vs. when total users is 5,000.
 
@@ -83,7 +83,7 @@ A ghost user signed up but has zero positions and zero retirement plans. They co
 
 ```sql
 SELECT COUNT(*) AS ghost_users
-FROM profiles
+FROM admin_user_summary
 WHERE open_positions = 0 AND plans_count = 0;
 ```
 
@@ -99,7 +99,7 @@ Usage data reveals user intent better than any survey. In retire-time, the top t
 SELECT
   ticker,
   COUNT(DISTINCT user_id) AS holders,
-  SUM(value_usd) AS total_value
+  SUM(shares * avg_cost) AS total_cost
 FROM positions
 GROUP BY ticker
 ORDER BY holders DESC
@@ -163,7 +163,7 @@ Retire-time's admin analytics are entirely in SQL because the data is already in
 
 **Steps:**
 
-1. In the Supabase SQL Editor, run a query to count users by last sign-in date bucket:
+1. In the Supabase SQL Editor, run a query to count users by last sign-in date bucket. (No project yet? Steps 1 and 3 of the [Retire Time starter kit](../starter/retire-time/) give you one with made-up users whose sign-in dates make every bucket show up.)
    ```sql
    SELECT
      CASE
@@ -197,7 +197,7 @@ Retire-time's admin analytics are entirely in SQL because the data is already in
      ROUND(100.0 * COUNT(*) FILTER (WHERE open_positions > 0) / NULLIF(COUNT(*), 0), 1) AS pct_with_positions,
      ROUND(100.0 * COUNT(*) FILTER (WHERE plans_count > 0) / NULLIF(COUNT(*), 0), 1)    AS pct_with_plans,
      COUNT(*) AS total_users
-   FROM profiles;
+   FROM admin_user_summary;
    ```
 2. For any feature below 20% adoption, write a hypothesis for why. Is it discovery? Value clarity? Friction in the flow?
 3. Write a query that shows adoption broken out by signup cohort (users who joined in the last 30 days vs. older users). Does adoption differ by cohort?

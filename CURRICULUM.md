@@ -74,7 +74,9 @@ made-up neighborhood site with sign-ups, a marketplace, an admin page, a neighbo
 county parcel records, email, and a deliberately breakable security bug. The labs in Modules 2 and
 16–19 use it, and everything you do there stays in your browser. Add the
 [DevTools practice range](labs/devtools.html), the SQL playground in Modules 5 and 14, and each
-module's practice checks, and every lab has something real to work on. The real apps the modules
+module's practice checks, and every lab has something real to work on. For Modules 5–14, which
+need a real database, the **[Retire Time starter kit](starter/retire-time/)** sets up your own free
+Supabase project with the same tables, made-up users, sign-in pages and functions the modules describe. The real apps the modules
 describe are private, so you'll never need access to them. If you do have a project of your own,
 most labs work on it too.
 

@@ -144,11 +144,11 @@ On a phone, stats show as 2 columns. On a wide screen, all 6 appear in a row. Th
 
 ### Steps
 
-1. Open `shared.css` in the retire-time repository (github.com/sdono043/cyber-stock-monitor).
+1. Open [`shared.css`](../starter/retire-time/app/shared.css) from the [Retire Time starter kit](../starter/retire-time/). It follows the same token system as retire-time's real stylesheet, whose repository is private.
 2. Find the `:root { }` block at the top. List every custom property (they all start with `--`). Group them by type: colors, fonts, borders.
 3. Find the `@media (prefers-color-scheme: dark)` block. For each token redefined there, compare the light and dark values. What pattern do you see?
 4. Pick any CSS class in the file (e.g., `.admin-stat`). Identify every custom property it uses. Trace each one back to its definition in `:root`.
-5. Answer: if you changed `--green` from `#10b981` to `#ff0000`, how many visible things on the site would turn red? Could you predict this by counting uses of `var(--green)` in the file?
+5. Answer: if you changed `--green` to `#ff0000`, how many visible things on the site would turn red? Could you predict this by counting uses of `var(--green)` in the file?
 
 ### Discussion Prompts
 
@@ -162,7 +162,7 @@ On a phone, stats show as 2 columns. On a wide screen, all 6 appear in a row. Th
 
 ### Steps
 
-1. Create a new HTML file. Link to `shared.css` (or copy its `:root` token block into a `<style>` tag at the top).
+1. Create a new HTML file. Link to the starter kit's `shared.css` (or copy its `:root` token block into a `<style>` tag at the top).
 2. Write three card elements in a container div. Give each card a title, a number, and a label — like a stat tile.
 3. Style the container as a CSS grid: 1 column by default, 3 columns above 600px screen width.
 4. Use only custom properties for colors — no raw hex values. Use `var(--bg2)` for the card background, `var(--text1)` for the title, `var(--text3)` for the label.

@@ -157,7 +157,7 @@ The values are set in the Supabase dashboard (Edge Functions → Manage Secrets)
 
 **Steps:**
 
-1. In the Supabase dashboard, open the SQL Editor for your project.
+1. In the Supabase dashboard, open the SQL Editor for your project. (No project yet? Steps 1 and 2 of the [Retire Time starter kit](../starter/retire-time/) set one up with the retire-time tables, made-up users and a working sign-in page. Its `sql/01-schema.sql` shows finished policies to compare yours against.)
 2. Create a simple test table with a `user_id` column.
 3. Enable RLS: `ALTER TABLE your_table ENABLE ROW LEVEL SECURITY;`
 4. Write a SELECT policy using `auth.uid() = user_id`.
@@ -186,8 +186,8 @@ The values are set in the Supabase dashboard (Edge Functions → Manage Secrets)
      });
    });
    ```
-3. Deploy it via the Supabase MCP tool or `supabase functions deploy hello-world`.
-4. Invoke it: `curl https://<project-ref>.supabase.co/functions/v1/hello-world`
+3. Deploy it via the Supabase MCP tool or `supabase functions deploy hello-world --no-verify-jwt`.
+4. Invoke it: `curl https://<project-ref>.supabase.co/functions/v1/hello-world`. (Without `--no-verify-jwt`, Supabase rejects any request that has no sign-in token with a 401, before your code runs.)
 5. Add authentication: check for a valid JWT using `supabase.auth.getUser(token)` before returning data.
 6. Add a secret: store a value in Supabase Secrets, read it with `Deno.env.get('MY_SECRET')`, and return it (masked) in the response.
 

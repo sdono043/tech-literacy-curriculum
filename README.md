@@ -114,7 +114,7 @@ This curriculum is built from real sessions on real projects:
 - **sleddawg-fitness** — Strava-connected training dashboard with AI plan generation. Source for Module 2 DevTools audit lab.
 - **windsor-swan** — Neighborhood community site on GitHub Pages + Firebase. Source for Module 2's live-data verification lab and for all of Track 5 (Modules 16–20).
 
-Those projects are private. For hands-on work, learners use the **[Maple Hollow practice app](labs/commons.html)**: a fictional neighborhood site modeled on windsor-swan, with made-up residents, county parcel records and outage data, that runs entirely in the learner's browser.
+Those projects are private. For hands-on work, learners use the **[Maple Hollow practice app](labs/commons.html)**: a fictional neighborhood site modeled on windsor-swan, with made-up residents, county parcel records and outage data, that runs entirely in the learner's browser. For Tracks 2–4, the **[Retire Time starter kit](starter/retire-time/)** is a small public copy of retire-time's database, functions and pages, with made-up users, that learners deploy to their own free Supabase project.
 
 ---
 

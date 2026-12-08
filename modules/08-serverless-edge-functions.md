@@ -163,7 +163,7 @@ This is boilerplate that belongs at the top of every Edge Function that accepts 
      });
    });
    ```
-3. Deploy via the Supabase MCP tool or CLI: `supabase functions deploy hello`
+3. Deploy via the Supabase MCP tool or CLI: `supabase functions deploy hello --no-verify-jwt`. (Without `--no-verify-jwt`, Supabase rejects requests that carry no sign-in token, like the curl below, with a 401 before your code runs. The [Retire Time starter kit](../starter/retire-time/) includes this function, finished, in `supabase/functions/hello/`.)
 4. Invoke from curl: `curl https://<project-ref>.supabase.co/functions/v1/hello`
 5. Invoke from the browser: open DevTools console and run `fetch('https://<project-ref>.supabase.co/functions/v1/hello').then(r => r.json()).then(console.log)`
 6. Observe that the browser request includes a preflight OPTIONS that the curl call does not.
@@ -186,7 +186,7 @@ This is boilerplate that belongs at the top of every Edge Function that accepts 
    ```
    Note: return the *length* and first character, not the value itself — this proves the secret was read without exposing it.
 3. Redeploy and invoke. Confirm the response shows `secret_length: 11`.
-4. Try running `console.log(Deno.env.get('MY_SECRET'))` in the browser DevTools. Confirm it returns `undefined` — the browser has no access to the secret.
+4. Try running `console.log(Deno.env.get('MY_SECRET'))` in the browser DevTools. It fails with `ReferenceError: Deno is not defined`: the browser isn't Deno, and it has no way to reach the function's secrets.
 
 **Discussion Prompts:**
 - If the secret value were hardcoded in the function source code and that code were committed to a public GitHub repo, what would happen?

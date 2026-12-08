@@ -157,7 +157,7 @@ After adding `#auth-screen { display: none }` to the stylesheet, clearing the in
 **Steps:**
 
 1. Open Chrome DevTools → Network tab → check "Preserve log."
-2. On a Supabase-authenticated site, click "Sign in with Google."
+2. On a Supabase-authenticated site, click "Sign in with Google." Your own copy of the [Retire Time starter kit](../starter/retire-time/) works: turn on Google under Authentication → Providers (step 2 of the kit explains). With the kit's email-link sign-in instead, you'll see a shorter chain: the link in your email → Supabase → back to your app.
 3. Watch the redirect chain in the Network tab: your domain → Google → back to your domain with a `code` parameter.
 4. Identify the POST request where Supabase exchanges the code for tokens.
 5. After sign-in completes, open Application → Local Storage → your domain. Find the Supabase session key and expand it. Identify the `access_token` field.
@@ -174,7 +174,7 @@ After adding `#auth-screen { display: none }` to the stylesheet, clearing the in
 
 **Steps:**
 
-1. Sign in to the retire-time admin page as a non-admin user (any regular account).
+1. Open `admin.html` in your copy of the [Retire Time starter kit](../starter/retire-time/) (step 3 sets up the admin functions), signed in as a non-admin user. (No Supabase project yet? The [Maple Hollow practice app](../labs/commons.html)'s Admin page shows the same idea without one.)
 2. Confirm you see the "Access Denied" screen — that's the client-side check working.
 3. Open DevTools → Console. Run: `window.sb.rpc('admin_get_users')` and observe the error.
 4. Run: `window.sb.rpc('admin_get_analytics')` and observe the same error.

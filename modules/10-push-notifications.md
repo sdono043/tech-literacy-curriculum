@@ -167,6 +167,8 @@ The JSON object your server sends as the push payload:
 
 ## Lab 1: Enable Push and Receive a Test Notification
 
+> **Starting point:** the [Retire Time starter kit](../starter/retire-time/) has every piece of this module ready to read and run: the **Turn on notifications** button in `app/index.html`, the push handler in `app/sw.js`, the `push_subscriptions` table, and the `price-alerts` Edge Function with `subscribe`, `unsubscribe` and 410 cleanup. Step 5 of the kit sets up the VAPID keys.
+
 **Goal:** Walk through the full opt-in flow and confirm a notification arrives.
 
 **Steps:**
