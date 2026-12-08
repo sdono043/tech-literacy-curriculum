@@ -64,7 +64,9 @@ Retire-time's price alert schedule:
 */15 14-21 * * 1-5
 ```
 
-This runs every 15 minutes, during hours 14–21 UTC, Monday through Friday. 14:00–21:00 UTC corresponds to 9am–4pm Eastern time (adjusting for UTC offset), covering standard US market hours.
+This runs every 15 minutes, during hours 14–21 UTC, Monday through Friday. In winter (Eastern Standard Time, UTC−5), 14:00–21:00 UTC is 9am–4pm Eastern, covering US market hours.
+
+**Watch out for daylight saving time.** UTC never changes, but Eastern time does. From March to November (Eastern Daylight Time, UTC−4), the same `14-21` window is 10am–5pm Eastern, so it misses the first half hour of trading. If that matters, widen the window to `13-21` and let the function skip checks while the market is closed, or adjust the schedule twice a year.
 
 **Why UTC?** pg_cron uses UTC internally. If you write `9-16` thinking in Eastern time but pg_cron interprets it as UTC, the job runs at the wrong hours. Always convert your local schedule to UTC before writing the expression.
 

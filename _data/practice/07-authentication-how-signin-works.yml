@@ -1,0 +1,96 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "OAuth 2.0"
+  type: order
+  q: "Put \"Sign in with Google\" in order."
+  steps:
+    - "Your browser is redirected to Google"
+    - "You enter your password on Google's site and approve the app"
+    - "Google redirects you back to the app with a one-time code"
+    - "Supabase exchanges the code with Google for tokens"
+    - "Supabase issues its own session JWT, saved in your browser"
+  explain: "The password step happens entirely on Google. The app only ever sees a short-lived code, then tokens."
+
+- after: "OAuth 2.0"
+  type: choice
+  q: "When you sign in with Google, what does retire-time receive?"
+  options:
+    - { t: "Your Google password", why: "Never. You type it on Google's own site; that's the whole point of OAuth." }
+    - "Signed proof from Google of who you are (your email, name and Google ID)"
+    - { t: "Full access to your Gmail", why: "The app only asked to verify your identity, not to read your mail." }
+    - { t: "Nothing — Google keeps everything", why: "The app does get something: proof that you signed in, and who you are." }
+  answer: 1
+  explain: "OAuth gives the app proof of identity without it ever handling your password."
+
+- after: "JWTs"
+  type: text
+  q: "Which field in a JWT payload holds the user's ID — the one `auth.uid()` returns?"
+  accept: ['"?sub"?']
+  answer: "sub"
+  near:
+    - { re: '^(id|uid|user_?id)$', msg: "Logical guess, but JWTs use a shorter standard name. Look at the decoded example." }
+    - { re: '^exp', msg: "`exp` is when the token expires." }
+  hint: "Three letters, short for \"subject\"."
+  explain: "`sub` (subject) is the user's UUID. `exp` is the expiry time; `email` and `role` are other claims."
+
+- after: "JWTs"
+  type: choice
+  q: "Someone decodes their JWT at jwt.io, changes `\"role\": \"authenticated\"` to `\"admin\"`, and sends it back. What happens?"
+  options:
+    - { t: "They become an admin", why: "They can change the payload, but not re-create a valid signature without Supabase's secret key." }
+    - "Supabase rejects it — the signature no longer matches the contents"
+    - { t: "Nothing; JWTs aren't checked", why: "Every request's JWT is verified against its signature." }
+    - { t: "The token is encrypted, so they can't read it to begin with", why: "JWT payloads are only encoded, not encrypted — anyone can read them. The signature is what protects them." }
+  answer: 1
+  explain: "Readable, not changeable. The signature proves Supabase issued exactly this content; any edit breaks it."
+
+- after: "Authentication vs. Authorization"
+  type: sort
+  q: "Authentication (who you are) or authorization (what you're allowed to do)?"
+  buckets: ["Authentication", "Authorization"]
+  items:
+    - { t: "Signing in with Google", b: 0 }
+    - { t: "`sb.auth.getSession()` — does a session exist?", b: 0 }
+    - { t: "Checking that `profiles.role = 'admin'`", b: 1 }
+    - { t: "An RLS policy that only returns your own rows", b: 1 }
+    - { t: "Showing \"Access Denied\" to a signed-in regular user", b: 1 }
+  explain: "Authentication proves identity. Authorization decides what that identity can do. `initAuth()` does both, in that order."
+
+- after: "The Security Boundary"
+  type: choice
+  q: "Which of these actually stops a non-admin from getting admin data?"
+  options:
+    - { t: "Hiding the Admin link in the navigation", why: "Good for usability, but anyone can type the address or call the API directly." }
+    - { t: "The role check in the page's JavaScript", why: "The browser belongs to the user — they can edit or skip any JavaScript." }
+    - "`admin_get_users()` checking the caller's role inside Postgres"
+    - { t: "Giving the admin page an unusual address", why: "Obscurity isn't security; addresses get shared, guessed and logged." }
+  answer: 2
+  explain: "UI gating is a convenience. The real boundary is on the server — in the database function the user can't change."
+
+- after: "Lab 2"
+  type: choice
+  q: "Signed in as a regular user, you run `window.sb.rpc('admin_get_users')` in the Console. What should happen if the app is built correctly?"
+  options:
+    - { t: "It returns every user", why: "That would mean the only check was in JavaScript — a real security bug." }
+    - "An error from the database: \"Access denied: admin only\""
+    - { t: "The Console refuses to run it", why: "The Console runs whatever you type. The protection has to be on the server." }
+  answer: 1
+  explain: "You bypassed the client-side check on purpose, and the server still said no. That's what correct authorization looks like."
+
+- after: "Lab 1"
+  type: find
+  q: "The practice range saves a **pretend** Supabase session in your browser. Find its access token, decode it, and type the user's ID — the `sub` claim."
+  steps:
+    - "Open the practice range, press F12 → **Application** (in Firefox: **Storage**)"
+    - "Open **Local Storage** → this site, and click `sb-range-auth-token`"
+    - "Copy the `access_token` value (it starts with `eyJ`)"
+    - "Paste it into jwt.io (it's fake, so that's safe) and read `sub` in the payload"
+  link: { href: "/labs/devtools.html#sign-in-token", text: "Open the practice range" }
+  accept: ['"?7f3c9e21-5b4a-4d8e-9c1f-2a6b8d0e4f13"?']
+  answer: "7f3c9e21-5b4a-4d8e-9c1f-2a6b8d0e4f13"
+  placeholder: "A UUID like a4b8c2d1-…"
+  near:
+    - { re: '^eyJ', msg: "That's the encoded token. Decode it first, then read the `sub` field." }
+    - { re: '^7f3c9e21', msg: "Right start — copy the whole UUID, all five groups." }
+    - { re: '@', msg: "That's the `email` claim. You want `sub`." }
+  how: "The decoded payload is `{\"sub\": \"7f3c9e21-5b4a-4d8e-9c1f-2a6b8d0e4f13\", \"email\": \"recruit@vet-tech.org\", \"role\": \"authenticated\", …}`."
+  explain: "That UUID is what `auth.uid()` would return for this user. Anyone can read a JWT's payload — the signature is what stops them from changing it. And only paste real tokens into tools you trust."

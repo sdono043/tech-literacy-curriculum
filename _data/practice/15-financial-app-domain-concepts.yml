@@ -1,0 +1,78 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Short-Term vs. Long-Term"
+  type: sort
+  q: "Short-term or long-term capital gain?"
+  buckets: ["Short-term (taxed like salary)", "Long-term (lower rates)"]
+  items:
+    - { t: "Bought January 1, sold December 31 of the same year", b: 0 }
+    - { t: "Held for 200 days", b: 0 }
+    - { t: "Bought January 1, sold January 2 of the next year", b: 1 }
+    - { t: "Held for three years", b: 1 }
+  explain: "More than one year = long-term. It's binary and date-based; a single day can change the rate from up to 37% to 0–20%."
+
+- after: "Tax-Loss Harvesting"
+  type: text
+  q: "You have $8,000 in realized gains. You sell a stock to realize a $3,000 loss. At a 15% long-term rate, how much tax do you save? (Dollars, numbers only.)"
+  accept: ['\$? ?450(\.00)?']
+  answer: "$450"
+  near:
+    - { re: '1,?200', msg: "That's 15% of the *gains*. What does the $3,000 loss save you?" }
+    - { re: '750', msg: "That's 15% of the remaining $5,000 gain — the tax you still owe." }
+    - { re: '3,?000', msg: "That's the loss itself. Savings = loss × rate." }
+  hint: "Loss × tax rate."
+  explain: "$3,000 × 15% = $450. Your taxable gain drops from $8,000 to $5,000. But you no longer own the stock, so you give up any recovery — unless you swap into a similar fund."
+
+- after: "The Wash-Sale Rule"
+  type: sort
+  q: "You sold XYZ at a loss on **November 1**. Which purchases of XYZ make it a wash sale?"
+  buckets: ["Wash sale — loss disallowed", "Outside the window — fine"]
+  items:
+    - { t: "Bought XYZ on October 25", b: 0 }
+    - { t: "Bought XYZ on November 15", b: 0 }
+    - { t: "Bought XYZ on September 15", b: 1 }
+    - { t: "Bought XYZ on December 5", b: 1 }
+  explain: "The window is 30 days **before or after** the sale. October 25 (7 days before) and November 15 (14 after) are in; September 15 and December 5 are both more than 30 days away."
+
+- after: "ETF Substitutes"
+  type: choice
+  q: "You sell SPY (an S&P 500 fund) at a loss and want to stay invested in the S&P 500 without a wash sale. Which does retire-time's swap map suggest?"
+  options:
+    - { t: "SPY", why: "Buying the same fund back within 30 days is exactly what the wash-sale rule disallows." }
+    - "IVV"
+    - { t: "QQQM", why: "That tracks the Nasdaq-100 — a different index, so different exposure." }
+    - { t: "BND", why: "That's a bond fund — very different exposure from the S&P 500." }
+  answer: 1
+  explain: "SPY → IVV: both track the S&P 500, from different issuers. You keep the market exposure (and its risk) while the loss still counts."
+
+- after: "Price Alerts"
+  type: order
+  q: "Trace a price alert from the user's click to their phone."
+  steps:
+    - "User sets \"alert me when AAPL goes above $200\" (saved in `price_alerts`)"
+    - "pg_cron fires during market hours and calls the function with `x-cron-secret`"
+    - "The function fetches the current price and compares it to the threshold"
+    - "The function sends a Web Push for each crossed threshold"
+  explain: "Three layers: user, scheduler, delivery. Each one is a module you've already done."
+
+- after: "Compound Growth"
+  type: text
+  q: "The user assumes a 6% annual return. What's the monthly rate `r` you plug into the formula, as a decimal?"
+  accept: ['0?\.005(0*)?']
+  answer: "0.005"
+  near:
+    - { re: '^0?\.06$', msg: "That's the annual rate. The formula uses monthly periods." }
+    - { re: '^0?\.5$', msg: "That's the monthly rate as a *percentage* (0.5%). As a decimal, divide by 100." }
+    - { re: '%', msg: "As a decimal, please — no percent sign." }
+  hint: "Annual rate ÷ 12, then as a decimal."
+  explain: "6% ÷ 12 = 0.5% per month = 0.005. In code: `r = annualRate / 12 / 100`."
+
+- after: "Disclaimer Design"
+  type: choice
+  q: "Which label best follows the module's disclaimer advice?"
+  options:
+    - { t: "\"Tax savings: $600\"", why: "States an estimate as a fact. Say what it is and what it's based on." }
+    - "\"Estimated tax savings: $600, based on the rates you entered\""
+    - { t: "\"$600 (this may be wrong — consult a professional)\"", why: "Undermines the feature. It's reliable for what it claims; say what that is." }
+    - { t: "\"You will save $600\"", why: "The app can't know your other accounts, state taxes or AMT. Don't promise." }
+  answer: 1
+  explain: "Specific and honest: \"estimated,\" and based on *their* inputs. Useful without overreaching."

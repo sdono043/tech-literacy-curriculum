@@ -1,0 +1,116 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Registrar vs. DNS Host"
+  type: sort
+  q: "vet-tech.org was bought through Vercel, its DNS records live at Vercel, and the site is served by GitHub Pages. Which job does each task belong to?"
+  buckets: ["Registrar", "DNS host", "Web host"]
+  items:
+    - { t: "Where you paid to reserve the name", b: 0 }
+    - { t: "Where you renew the domain each year", b: 0 }
+    - { t: "Answers \"where does vet-tech.org point?\"", b: 1 }
+    - { t: "Where you add A and CNAME records", b: 1 }
+    - { t: "Serves the site's files when someone visits", b: 2 }
+  explain: "Registrar = ownership. DNS host = directions. Web host = the files. Here Vercel does the first two and GitHub Pages does the third, which is why buying the domain didn't make the site \"just work.\""
+
+- after: "A Records"
+  type: choice
+  q: "Why can't the root domain (vet-tech.org, no `www`) use a CNAME record?"
+  options:
+    - { t: "CNAME records only work with IPv6", why: "CNAMEs point to hostnames, not IP addresses of either kind." }
+    - "The root must also hold other records (like NS and SOA), and a CNAME must be the only record for its name"
+    - { t: "CNAME records are slower than A records", why: "Speed isn't the reason; it's a rule in the DNS standards." }
+    - { t: "GitHub Pages doesn't support CNAME records", why: "GitHub Pages expects a CNAME for `www` — the rule is about the root specifically." }
+  answer: 1
+  explain: "A CNAME says \"this name is *only* an alias for that one.\" The root can't be only an alias, because it has to carry the domain's own NS and SOA records. So the root uses A records (or an ALIAS, where offered)."
+
+- after: "CNAME Records"
+  type: text
+  q: "Your GitHub username is `jsmith-dev`. Type the **Value** for the `www` CNAME record."
+  accept: ['jsmith-dev\.github\.io\.?']
+  answer: "jsmith-dev.github.io"
+  near:
+    - { re: '^https?://', msg: "DNS records don't include `https://` — just the hostname." }
+    - { re: '185\.199', msg: "That's an IP address. A CNAME points to another **name**, not an IP." }
+    - { re: 'github\.com', msg: "Pages sites live under `github.io`, not `github.com`." }
+    - { re: '/', msg: "Just the hostname — no paths or slashes." }
+  hint: "It's your username followed by GitHub Pages' domain."
+  explain: "`www` → `jsmith-dev.github.io`. GitHub Pages then sees which hostname was requested and serves the right site."
+
+- after: "ALIAS/ANAME"
+  type: sort
+  q: "Which record type does each job?"
+  buckets: ["A", "CNAME", "ALIAS / ANAME", "CAA"]
+  items:
+    - { t: "`vet-tech.org` → `185.199.108.153`", b: 0 }
+    - { t: "`www.vet-tech.org` → `yourname.github.io`", b: 1 }
+    - { t: "CNAME-like behavior at the root, offered by some DNS hosts", b: 2 }
+    - { t: "Only Let's Encrypt may issue certificates for this domain", b: 3 }
+  explain: "A = name to IP. CNAME = name to another name (not at the root). ALIAS/ANAME = a provider's workaround for the root. CAA = which certificate authorities may issue TLS certificates."
+
+- after: "Wildcard Records"
+  type: choice
+  q: "Your DNS has a default wildcard `*` record pointing at the registrar's placeholder page, plus an explicit `www` CNAME pointing at GitHub Pages. Someone visits **blog**.vet-tech.org. What do they get?"
+  options:
+    - { t: "Your GitHub Pages site", why: "Only `www` has an explicit record pointing at GitHub. `blog` has no exact match." }
+    - "The registrar's placeholder page"
+    - { t: "An error — the name doesn't exist", why: "The wildcard matches any subdomain without its own record, so it does resolve — just somewhere you didn't intend." }
+  answer: 1
+  explain: "Exact match wins; otherwise the wildcard catches it. `www` goes to GitHub, but `blog` falls through to the wildcard — quietly wrong, not broken. That's why you audit default records after buying a domain."
+
+- after: "DNS Propagation"
+  type: choice
+  q: "You added your A records two minutes ago and GitHub Pages still says \"DNS check unsuccessful.\" What's the best next step?"
+  options:
+    - { t: "Delete everything and start over", why: "The records are probably fine — resolvers just haven't refreshed their cached answers yet." }
+    - "Wait for the cached answers to expire (the TTL), then click Check again"
+    - { t: "Switch the records to CNAMEs", why: "The root must use A (or ALIAS) records. Changing types would make it wrong." }
+    - { t: "Buy the domain from a different registrar", why: "The registrar isn't the problem; propagation takes time everywhere." }
+  answer: 1
+  explain: "Resolvers cache DNS answers for the record's TTL. Changes reach everyone over minutes to hours. An early failed check is expected, not a mistake."
+
+- after: "Steps"
+  type: order
+  q: "Put the steps for pointing a domain at GitHub Pages in order."
+  steps:
+    - "Write down your registrar, DNS host, and web host"
+    - "Enter the custom domain in GitHub Pages settings"
+    - "Audit the DNS records that already exist"
+    - "Add four A records for the root and a CNAME for `www`"
+    - "Wait for propagation, then click Check again"
+    - "Turn on Enforce HTTPS"
+    - "Load both the root and `www` addresses to confirm"
+  explain: "Know your three roles first, check what's already there before adding anything, and only enforce HTTPS after the DNS check passes — that's when GitHub can get a certificate for you."
+
+- after: "Discussion Prompts"
+  type: find
+  q: "Look up vet-tech.org's real DNS records with Google's free Dig tool. Type **one** of the IP addresses its A records point to."
+  steps:
+    - "Open Google Admin Toolbox Dig (button below)"
+    - "Type `vet-tech.org` in the Name box"
+    - "Click the **A** button"
+    - "Copy one of the IP addresses in the answer section"
+  link: { href: "https://toolbox.googleapps.com/apps/dig/#A/vet-tech.org", text: "Open Google's Dig tool" }
+  accept: ['185\.199\.(108|109|110|111)\.153']
+  answer: "185.199.108.153"
+  placeholder: "An IP address, like 1.2.3.4"
+  near:
+    - { re: '^185\.199', msg: "Right range! Check the exact digits." }
+    - { re: 'github', msg: "That's a hostname. The A record answer is an IP address." }
+  how: "The Dig tool lists four answers for the A record, all starting `185.199.` — one for each of GitHub Pages' published addresses."
+  explain: "The same four GitHub Pages IPs from this module (`.108`, `.109`, `.110` and `.111.153`). You just read a real production DNS configuration."
+
+- after: "Discussion Prompts"
+  type: find
+  q: "Now look up the **CNAME** record for `www.vet-tech.org`. What hostname does it point to?"
+  steps:
+    - "In the same Dig tool, type `www.vet-tech.org`"
+    - "Click the **CNAME** button"
+    - "Read the hostname in the answer"
+  link: { href: "https://toolbox.googleapps.com/apps/dig/#CNAME/www.vet-tech.org", text: "Open Google's Dig tool" }
+  accept: ['sdono043\.github\.io\.?']
+  answer: "sdono043.github.io"
+  placeholder: "A hostname"
+  near:
+    - { re: '185\.199', msg: "That's the A record for the root. Look up the CNAME for `www`." }
+    - { re: 'github\.io', msg: "Close — check the username part before `.github.io`." }
+  how: "The answer ends with a dot (`sdono043.github.io.`) — that trailing dot is normal in DNS and means \"this is a complete name.\""
+  explain: "`www` → `sdono043.github.io`, exactly the pattern from the lab: a CNAME pointing a subdomain at the GitHub user's Pages hostname."

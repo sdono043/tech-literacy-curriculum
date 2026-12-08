@@ -1,0 +1,65 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "What a PWA Adds"
+  type: sort
+  q: "Which file makes each PWA feature work?"
+  buckets: ["Manifest (manifest.json)", "Service worker (sw.js)"]
+  items:
+    - { t: "The app's name and home-screen icons", b: 0 }
+    - { t: "Opening with no address bar (`standalone`)", b: 0 }
+    - { t: "The splash screen's background color", b: 0 }
+    - { t: "Working offline from cached files", b: 1 }
+    - { t: "Receiving push notifications when the page is closed", b: 1 }
+  explain: "The manifest *describes* the app. The service worker is code that runs in the background — caching and push."
+
+- after: "The Web App Manifest"
+  type: choice
+  q: "Why does retire-time use `\"start_url\": \"./\"` instead of `\"/cyber-stock-monitor/\"`?"
+  options:
+    - { t: "It's shorter to type", why: "Length isn't the reason. Think about what happens when the address changes." }
+    - "A relative path works on both `username.github.io/repo` and a custom domain like `retire-time.com`"
+    - { t: "Absolute paths aren't allowed in manifests", why: "They're allowed — they just break when the site moves." }
+  answer: 1
+  explain: "`./` means \"wherever this manifest lives.\" Move the site to a custom domain and nothing breaks."
+
+- after: "The Web App Manifest"
+  type: text
+  q: "Type the tag that goes in a page's `<head>` to connect it to `manifest.json`."
+  accept: ['<link rel=["\x27]?manifest["\x27]? href=["\x27]?(\./)?manifest\.json["\x27]? ?/?>', '<link href=["\x27]?(\./)?manifest\.json["\x27]? rel=["\x27]?manifest["\x27]? ?/?>']
+  answer: '<link rel="manifest" href="manifest.json">'
+  near:
+    - { re: 'apple-touch-icon', msg: "That's the iOS icon tag. This one points at the manifest." }
+    - { re: '<script', msg: "The manifest is linked, not run as a script." }
+    - { re: '^<link', msg: "Close. Check `rel=\"manifest\"` and `href=\"manifest.json\"`." }
+  hint: "It's a `<link>` tag with a `rel` and an `href`."
+  explain: "`<link rel=\"manifest\" href=\"manifest.json\">` — every page that should be installable needs it."
+
+- after: "The iOS Exception"
+  type: choice
+  q: "Your site has a perfect `manifest.json` with icons, and nothing else. Someone adds it to their **iPhone** home screen. What icon do they see?"
+  options:
+    - { t: "Your manifest icon", why: "iOS Safari ignores the manifest's `icons` entirely." }
+    - "A fallback — usually a letter or a screenshot — because iOS only reads `apple-touch-icon`"
+    - { t: "The Safari compass icon", why: "iOS makes a fallback from your page, not Safari's own logo." }
+  answer: 1
+  explain: "You need both: `<link rel=\"manifest\">` for Android and Chrome, and `<link rel=\"apple-touch-icon\">` for iOS."
+
+- after: "The Double-Rounding Problem"
+  type: sort
+  q: "Match each iOS icon problem to its fix."
+  buckets: ["Use a solid background color", "Remove `rx` from the SVG", "Add an `apple-touch-icon` link"]
+  items:
+    - { t: "The icon's background turns black or white where it was transparent", b: 0 }
+    - { t: "Rounded corners sit inside iOS's own rounded corners", b: 1 }
+    - { t: "iPhone shows a plain letter instead of your icon", b: 2 }
+  explain: "iOS fills transparency on its own, rounds corners on its own, and only reads its own tag. Design the icon square, solid, and linked."
+
+- after: "Lab 3"
+  type: choice
+  q: "How does retire-time ship a main app *and* an admin app from one domain?"
+  options:
+    - { t: "It needs two domains", why: "One domain is enough." }
+    - "Each page links its own manifest and its own `apple-touch-icon`"
+    - { t: "One manifest lists both apps", why: "A manifest describes one app. Each app gets its own." }
+    - { t: "The service worker decides which app to install", why: "Installability comes from the manifest the page links to." }
+  answer: 1
+  explain: "`index.html` → `manifest.json`; `admin.html` → `admin-manifest.json` (with `start_url: \"admin.html\"`). Each also gets its own iOS icon link."

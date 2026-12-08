@@ -1,0 +1,66 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Why Push Requires a Service Worker"
+  type: choice
+  q: "Why can't the page's own JavaScript receive push notifications?"
+  options:
+    - { t: "Page JavaScript isn't allowed to show notifications", why: "Pages can show notifications while open. The problem is what happens when they close." }
+    - "It stops running when the tab closes — a service worker keeps listening in the background"
+    - { t: "Push only works in native apps", why: "Web push works in browsers — through a service worker." }
+    - { t: "The VAPID key can only be read by service workers", why: "The public key is used by the page to subscribe. That's not the reason." }
+  answer: 1
+  explain: "The browser keeps the service worker alive (or restarts it) separately from any page, so a `push` event can be handled even when your site isn't open."
+
+- after: "VAPID Keys"
+  type: sort
+  q: "Public or private VAPID key?"
+  buckets: ["Public key", "Private key"]
+  items:
+    - { t: "A constant in the website's JavaScript", b: 0 }
+    - { t: "Passed to `PushManager.subscribe()` as `applicationServerKey`", b: 0 }
+    - { t: "Stored as an Edge Function secret", b: 1 }
+    - { t: "Signs each push your server sends", b: 1 }
+  explain: "The public key can be seen by anyone; it lets the push service check signatures. The private key creates those signatures, so it never leaves the server."
+
+- after: "The Subscription Object"
+  type: choice
+  q: "In a push subscription, what is the `endpoint`?"
+  options:
+    - "The address your server sends a push to, to reach this one browser on this one device"
+    - { t: "Your Edge Function's URL", why: "The endpoint belongs to the push service (like `fcm.googleapis.com`), not to you." }
+    - { t: "The page that opens when the notification is clicked", why: "That's the `url` you put in the notification's `data`." }
+    - { t: "An encryption key", why: "The keys are in `keys.p256dh` and `keys.auth`. The endpoint is an address." }
+  answer: 0
+  explain: "`endpoint` says where to deliver; `keys` let you encrypt the message so only that browser can read it. You store both."
+
+- after: "The Complete Push Flow"
+  type: order
+  q: "Put the push flow in order, from opt-in to notification."
+  steps:
+    - "User clicks \"Enable Notifications\" and grants permission"
+    - "Browser returns a subscription (endpoint + keys)"
+    - "Subscription is saved in `push_subscriptions`"
+    - "pg_cron calls the function with `check_prices`"
+    - "Function finds a triggered alert and sends a signed push"
+    - "Service worker receives the `push` event and shows the notification"
+  explain: "Subscribe once, store it, and later the server can reach that device — even when the browser is closed."
+
+- after: "410 Gone"
+  type: choice
+  q: "Your function sends a push and the endpoint answers `410 Gone`. What should it do?"
+  options:
+    - { t: "Retry every 15 minutes until it works", why: "410 means permanently gone. It will never work again." }
+    - "Delete that subscription from the database"
+    - { t: "Email the user to fix their browser", why: "They may have revoked permission or switched devices on purpose." }
+    - { t: "Ignore it", why: "Dead subscriptions pile up and slow down every future push." }
+  answer: 1
+  explain: "410 is the push service saying \"this subscription no longer exists.\" Clean it up so the table only holds live ones."
+
+- after: "Notification Payload Fields"
+  type: text
+  q: "Which payload field makes a new AAPL price alert **replace** the previous AAPL alert instead of stacking a second one?"
+  accept: ['"?tag"?']
+  answer: "tag"
+  near:
+    - { re: 'renotify', msg: "Close — `renotify` controls whether a replaced notification buzzes again. Which field decides *what* gets replaced?" }
+    - { re: '^(title|body|data|badge|icon)$', msg: "Not that one. Look for the field described as an identifier." }
+  explain: "`tag`. retire-time uses `price-alert-${ticker}`, so each stock has at most one notification. `renotify: true` makes the replacement still alert the user."

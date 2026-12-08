@@ -1,0 +1,70 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Data Minimization"
+  type: multi
+  q: "A user uploads their W2 so retire-time can fill in their retirement projection. Which fields does the feature actually need?"
+  options:
+    - "Total wages (box 1)"
+    - "Federal income tax withheld (box 2)"
+    - "Employer name (to display)"
+    - { t: "Social Security number", why: "The projection doesn't use it — and storing it creates serious legal obligations." }
+    - { t: "Employer's EIN", why: "Not needed for a projection. Collect only what the feature uses." }
+    - { t: "Home address", why: "The projection has no use for it. \"Maybe later\" isn't free." }
+  answer: [0, 1, 2]
+  explain: "The safest data is data you never collected. Everything else on the form stays out of your system."
+
+- after: "Processing vs. Storing"
+  type: order
+  q: "Rank how a system can handle sensitive data, from least risk to most."
+  steps:
+    - "Never seen by your system"
+    - "Processed but not stored"
+    - "Stored temporarily, deleted on a schedule"
+    - "Stored permanently"
+  explain: "Each step up means more to secure, more to disclose in a breach, and more legal weight. The W2 flow is deliberately designed to stay at \"processed but not stored.\""
+
+- after: "Sensitive Data Categories"
+  type: sort
+  q: "Which rule or law most directly applies to each kind of data?"
+  buckets: ["PCI-DSS", "HIPAA", "GLBA", "CCPA / GDPR", "ERISA"]
+  items:
+    - { t: "Credit card numbers", b: 0 }
+    - { t: "Medical records", b: 1 }
+    - { t: "Bank account and routing numbers", b: 2 }
+    - { t: "Names and emails of users in California or the EU", b: 3 }
+    - { t: "Employer retirement plan (401(k)) data", b: 4 }
+  explain: "Different data, different obligations. For most apps, the best answer for card, bank and health data is to let a specialist handle it and never store it yourself."
+
+- after: "The W2 Upload Design"
+  type: choice
+  q: "After a W2 upload, what ends up in retire-time's database?"
+  options:
+    - { t: "The W2 PDF, so it can be checked later", why: "The raw document is deliberately never written to any database." }
+    - { t: "Every field the AI extracted from the form", why: "The extraction prompt asks for only three fields, on purpose." }
+    - "Only `{ wages, federal_withheld, employer }`"
+    - { t: "The SSN, encrypted", why: "Encrypted or not, the app has no need to store it — so it doesn't." }
+  answer: 2
+  explain: "Three fields in, everything else discarded in memory. Designing for *not* storing takes deliberate restraint; storing everything would have been easier."
+
+- after: "Audit Logs"
+  type: sort
+  q: "An admin views a user's profile. What belongs in the audit log?"
+  buckets: ["Belongs in the audit log", "Leave it out"]
+  items:
+    - { t: "Who did it (`actor_id`)", b: 0 }
+    - { t: "What they did (`viewed_user_profile`)", b: 0 }
+    - { t: "Which record (`target_id`)", b: 0 }
+    - { t: "When it happened", b: 0 }
+    - { t: "The user's portfolio values the admin saw", b: 1 }
+    - { t: "The user's email and home address", b: 1 }
+  explain: "Audit logs record *actions*, not data. They're often kept longer than the data itself, so copying sensitive values into them just creates a second place to leak."
+
+- after: "A Practical Question Checklist"
+  type: choice
+  q: "A teammate wants to store each user's full date of birth. The projection only needs their age, to the year. What do you suggest?"
+  options:
+    - { t: "Store the full date — we might need it later", why: "\"Maybe later\" isn't free. Every extra field must be secured, disclosed in a breach and defended." }
+    - "Store birth year only — the minimum the feature needs"
+    - { t: "Store it, but in a hidden column", why: "Hidden isn't protected. It's still in a breach, and still yours to defend." }
+    - { t: "Don't build the feature", why: "The feature is fine; it just needs less data." }
+  answer: 1
+  explain: "Checklist question 2: what's the minimum the feature requires? A full birth date is a common identity-theft ingredient; a year mostly isn't."

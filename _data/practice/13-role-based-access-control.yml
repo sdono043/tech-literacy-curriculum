@@ -1,0 +1,79 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Why Client-Side Checks"
+  type: multi
+  q: "Your admin page hides its data unless `user.role === 'admin'` in JavaScript. What can a regular user do anyway?"
+  options:
+    - "Read all of the page's JavaScript in DevTools → Sources"
+    - "Call any function on the page from the Console"
+    - "Copy an API call from the Network tab and replay it with changed parameters"
+    - "Install an extension that rewrites the JavaScript before it runs"
+  answer: [0, 1, 2, 3]
+  explain: "All of them. Everything the page contains is on the user's computer. Treat every API call as coming from someone who removed every client-side check."
+
+- after: "The Role Column Pattern"
+  type: choice
+  q: "The `role` column has `CHECK (role IN ('user', 'advisor', 'client', 'admin'))`. Someone runs `UPDATE profiles SET role = 'superadmin' WHERE …`. What happens?"
+  options:
+    - { t: "It works — they're now a superadmin", why: "The CHECK constraint only allows the four listed values." }
+    - "The database rejects it with a constraint violation"
+    - { t: "It saves, but the app ignores it", why: "It never saves. The database itself refuses." }
+  answer: 1
+  explain: "A CHECK constraint is enforced by the database, no matter where the request came from."
+
+- after: "SECURITY DEFINER"
+  type: sort
+  q: "SECURITY INVOKER or SECURITY DEFINER?"
+  buckets: ["SECURITY INVOKER", "SECURITY DEFINER"]
+  items:
+    - { t: "The default for Postgres functions", b: 0 }
+    - { t: "Runs with the caller's permissions", b: 0 }
+    - { t: "Runs with the function owner's permissions", b: 1 }
+    - { t: "Can read tables the caller normally can't", b: 1 }
+    - { t: "Must check the caller's role before doing anything else", b: 1 }
+  explain: "DEFINER lends the function extra power. That's why the role check at the top is the entire security model."
+
+- after: "SECURITY DEFINER"
+  type: order
+  q: "Put the steps of a safe `SECURITY DEFINER` admin function in order."
+  steps:
+    - "Look up the caller's role using `auth.uid()`"
+    - "If it isn't `'admin'`, `RAISE EXCEPTION`"
+    - "Read the data across all users"
+    - "Return the result"
+  explain: "Check first, then touch data. A check placed after any data access — or left out — turns the function into a privilege-escalation hole."
+
+- after: "What an Admin Console Shows"
+  type: sort
+  q: "Should the retire-time admin console show it?"
+  buckets: ["Shown", "Never shown"]
+  items:
+    - { t: "Total users and monthly active users", b: 0 }
+    - { t: "Most-held tickers across all users, ranked", b: 0 }
+    - { t: "A user's email and join date, for support", b: 0 }
+    - { t: "How many positions a user has", b: 0 }
+    - { t: "Another user's actual holdings and dollar values", b: 1 }
+    - { t: "Another user's retirement plan details", b: 1 }
+    - { t: "Users' sign-in tokens", b: 1 }
+  explain: "Aggregates about behavior are legitimate admin visibility. One person's private finances are not — that takes explicit justification."
+
+- after: "Migrations for Existing Constraints"
+  type: choice
+  q: "You drop `profiles_role_check` and re-add it as `CHECK (role IN ('user', 'advisor', 'client', 'admin'))`. What happens to existing rows with `'advisor'` or `'client'`?"
+  options:
+    - { t: "They're deleted", why: "Changing a constraint never deletes rows." }
+    - "Nothing — they still pass the new, wider constraint"
+    - { t: "They're changed to `'user'`", why: "Constraints check values; they don't change them." }
+    - { t: "The migration fails because of them", why: "It would fail only if an existing row broke the *new* rule. These are still allowed." }
+  answer: 1
+  explain: "Widening the allowed set is non-destructive. The one thing you need first is the constraint's exact name, so you can drop it."
+
+- after: "Lab 3"
+  type: choice
+  q: "A regular user opens the admin page and the admin function raises an exception. What should they see?"
+  options:
+    - { t: "The raw Postgres error message", why: "Raw errors can leak function names, table names and structure that help an attacker." }
+    - { t: "A blank screen", why: "Confusing for honest users, and it hides real bugs from you." }
+    - "A clear \"Access denied\" message"
+    - { t: "The admin data, but blurred", why: "If it's in the page at all, they can read it in DevTools." }
+  answer: 2
+  explain: "Fail gracefully: a plain message for people, no internals for attackers, and the real enforcement still happening in the database."

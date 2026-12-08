@@ -1,0 +1,84 @@
+---
+layout: page
+title: DevTools Practice Range
+description: A page with values hidden in it on purpose, so you can practice finding them with your browser's developer tools.
+permalink: /labs/devtools.html
+---
+<div class="range">
+  <p class="eyebrow">Practice range</p>
+  <h1>DevTools Practice Range</h1>
+  <p class="lede">This page hides things on purpose: a codeword inside a data response, a hidden element, a broken image, a pretend sign-in token. The <strong>Go find it</strong> checks in the modules send you here to dig them out with your browser's developer tools. Nothing here is real or private.</p>
+
+  <div class="range-how">
+    <h2>Open the developer tools</h2>
+    <p>Use Chrome, Edge or Firefox on a computer (phones don't have them). Then press <kbd>F12</kbd>, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> on Windows, or <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>I</kbd> on a Mac. You can also right-click anywhere and choose <strong>Inspect</strong>.</p>
+  </div>
+
+  <section class="range-station" id="radio-room">
+    <p class="range-tag">Station 1 · Network tab · <a href="{{ '/modules/02-network-appsec-literacy.html' | relative_url }}">Module 2</a></p>
+    <h2>Radio room</h2>
+    <p>This button asks the server for today's briefing. The page only tells you it arrived. The briefing itself is in the response, and you'll find it in the <strong>Network</strong> tab (filter: <strong>Fetch/XHR</strong>).</p>
+    <button class="btn btn-primary" type="button" data-range-briefing>Request the briefing</button>
+    <p class="range-out" data-range-briefing-out aria-live="polite"></p>
+  </section>
+
+  <section class="range-station" id="supply-depot">
+    <p class="range-tag">Station 2 · Network tab · <a href="{{ '/modules/02-network-appsec-literacy.html' | relative_url }}">Module 2</a></p>
+    <h2>Supply depot</h2>
+    <p>The unit patch below should be an image, but something's wrong with it. Reload the page with the Network tab open and look at the request for <code>unit-patch.png</code>.</p>
+    <div class="range-patch"><img src="{{ '/assets/labs/unit-patch.png' | relative_url }}" alt="Unit patch (missing on purpose)" width="96" height="96"></div>
+  </section>
+
+  <section class="range-station" id="plan-generator">
+    <p class="range-tag">Station 3 · Network tab, Headers · <a href="{{ '/modules/02-network-appsec-literacy.html' | relative_url }}">Module 2</a></p>
+    <h2>Plan generator</h2>
+    <p>This button calls a "plan generator" the insecure way: the page sends a key straight from the browser. Click it, then open the request in the Network tab and read its <strong>Request Headers</strong>.</p>
+    <button class="btn btn-primary" type="button" data-range-plan>Generate my plan</button>
+    <p class="range-out" data-range-plan-out aria-live="polite"></p>
+  </section>
+
+  <section class="range-station" id="hidden-cache">
+    <p class="range-tag">Station 4 · Elements tab · <a href="{{ '/modules/04-frontend-fundamentals.html' | relative_url }}">Module 4</a></p>
+    <h2>Hidden cache</h2>
+    <p>Somewhere in this section is an element you can't see, with the id <code>range-cache</code>. Find it in the <strong>Elements</strong> tab. Tip: press <kbd>Ctrl</kbd>+<kbd>F</kbd> (<kbd>Cmd</kbd>+<kbd>F</kbd> on a Mac) inside the Elements tab to search.</p>
+    <div id="range-cache" hidden data-callsign="NIGHTHAWK"></div>
+  </section>
+
+  <section class="range-station" id="status-light">
+    <p class="range-tag">Station 5 · Elements tab, Styles · <a href="{{ '/modules/04-frontend-fundamentals.html' | relative_url }}">Module 4</a></p>
+    <h2>Status light</h2>
+    <p>The light's color comes from a CSS custom property (a token). Right-click the light, choose <strong>Inspect</strong>, and look in the <strong>Styles</strong> pane.</p>
+    <div class="range-light-wrap"><span class="range-light" role="img" aria-label="Status light"></span> <span>Status: ready</span></div>
+  </section>
+
+  <section class="range-station" id="locked-panel">
+    <p class="range-tag">Station 6 · Console or Elements · <a href="{{ '/modules/04-frontend-fundamentals.html' | relative_url }}">Module 4</a></p>
+    <h2>Locked panel</h2>
+    <p>This button is supposed to show a panel, but it has the same bug as the admin page in Module 4: it runs <code>style.display = ''</code>, and the stylesheet says <code>#range-panel { display: none; }</code>. Get the panel to show anyway. It holds a codeword.</p>
+    <button class="btn btn-ghost" type="button" data-range-show>Show the panel</button>
+    <div id="range-panel" class="range-panel"><p>Panel unlocked. Codeword: <strong data-range-codeword></strong></p></div>
+  </section>
+
+  <section class="range-station" id="sign-in-token">
+    <p class="range-tag">Station 7 · Application tab · <a href="{{ '/modules/07-authentication-how-signin-works.html' | relative_url }}">Module 7</a></p>
+    <h2>Sign-in token</h2>
+    <p>When this page loaded, it saved a <strong>pretend</strong> sign-in session in your browser's Local Storage, the same way Supabase does. Find it under <strong>Application → Local Storage</strong>.</p>
+    <p class="range-note">This token is fake and safe to paste into a decoder like jwt.io. Never paste a <em>real</em> token into a website you don't control.</p>
+  </section>
+
+  <section class="range-station" id="injection-sandbox">
+    <p class="range-tag">Station 8 · Safe sandbox · <a href="{{ '/modules/17-web-vulnerabilities-xss.html' | relative_url }}">Module 17</a></p>
+    <h2>Injection sandbox</h2>
+    <p>Whatever you type is placed <strong>inside an attribute</strong>, exactly like the real bug in Module 17:</p>
+    <pre><code>&lt;div class="card" data-callsign="<span class="range-hl">YOUR TEXT</span>"&gt;Callsign card&lt;/div&gt;</code></pre>
+    <p>Try to type something that breaks <em>out</em> of the attribute and adds markup of your own. Nothing you type can run here: the result is built in an inert copy of the page and shown as text.</p>
+    <label class="range-label" for="range-xss-in">Your callsign</label>
+    <input id="range-xss-in" class="range-input" type="text" autocomplete="off" spellcheck="false" placeholder="Try a normal name first">
+    <label class="range-check"><input type="checkbox" data-range-escape> Escape quotes and angle brackets (the fix)</label>
+    <p class="range-label">The markup the browser would build</p>
+    <pre class="range-result" tabindex="0" aria-label="Resulting markup"><code data-range-xss-out></code></pre>
+    <p class="range-out" data-range-xss-verdict aria-live="polite"></p>
+  </section>
+</div>
+<script src="{{ '/assets/js/range.js' | relative_url }}" defer></script>
+<script>window.VT_RANGE_BASE = {{ '/assets/labs/' | relative_url | jsonify }};</script>

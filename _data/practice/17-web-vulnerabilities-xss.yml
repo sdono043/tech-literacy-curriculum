@@ -1,0 +1,90 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Injection, in one sentence"
+  type: choice
+  q: "SQL injection, command injection and XSS are \"the same mistake in different languages.\" What's the mistake?"
+  options:
+    - { t: "Using a weak password", why: "Passwords aren't involved. It's about how input is handled." }
+    - "Untrusted input gets treated as trusted code"
+    - { t: "Forgetting HTTPS", why: "HTTPS protects data in transit. Injection happens even over HTTPS." }
+    - { t: "Storing too much data", why: "That's a privacy problem (Module 12), not injection." }
+  answer: 1
+  explain: "XSS is the browser flavor: someone's input ends up running as JavaScript in someone else's page."
+
+- after: "Stored vs. reflected"
+  type: sort
+  q: "Stored or reflected XSS?"
+  buckets: ["Reflected", "Stored"]
+  items:
+    - { t: "A search page echoes your query back, and a crafted link makes it run", b: 0 }
+    - { t: "Only hits people who click the attacker's special link", b: 0 }
+    - { t: "A malicious listing title runs for everyone who views the listing", b: 1 }
+    - { t: "A hostile uploaded file name runs when an admin opens the review page", b: 1 }
+  explain: "Stored XSS is worse: it's saved, needs no trick link, and can hit an admin. The windsor-swan bug was stored."
+
+- after: "Output context"
+  type: choice
+  q: "A user's name is `Bob\" onmouseover=\"alert(1)`. Where is it dangerous?"
+  options:
+    - { t: "As plain text between tags, like `<p>NAME</p>`", why: "In text, a `\"` is just a character. It can't start new markup there." }
+    - "Inside an attribute, like `<div data-name=\"NAME\">`"
+    - { t: "Nowhere — it has no angle brackets", why: "Inside an attribute, the quote alone is enough to break out." }
+  answer: 1
+  explain: "The `\"` closes the attribute early, and `onmouseover=…` becomes a new attribute that runs script. Same value, different place, different danger."
+
+- after: "Escape quotes, not just angle brackets"
+  type: text
+  q: "When you escape a value for an HTML attribute, what does the double-quote character `\"` become?"
+  accept: ['&quot;?', '&#34;?', '&#x22;?']
+  answer: "&quot;"
+  near:
+    - { re: '&lt;|&gt;', msg: "Those are for angle brackets. Which entity is for a double quote?" }
+    - { re: '&#39;|&apos;', msg: "That's the single quote. You need both — but which is the double quote?" }
+    - { re: '\\"', msg: "Backslash-escaping is for JavaScript strings, not HTML. HTML uses entities." }
+  hint: "An HTML entity: `&`, a short name, `;`."
+  explain: "`&quot;` (or `&#34;`). An escaper that only handles `<`, `>` and `&` looks right and is the classic trap. Attributes mean quotes — both kinds."
+
+- after: "Constrain the input, too"
+  type: choice
+  q: "The real fix escaped quotes on output **and** forced uploaded file names to `photo.<extension>`. Why both?"
+  options:
+    - { t: "Either one alone would have failed", why: "Either alone would have stopped this attack. Having both is about what happens when one fails." }
+    - "Defense in depth: if one layer is ever missed or broken, the other still stops the attack"
+    - { t: "Browsers require both", why: "Browsers require neither — that's why this bug happened." }
+  answer: 1
+  explain: "Two independent layers. A future page that forgets to escape is still safe because the stored name can't contain a quote, and vice versa."
+
+- after: "The supporting cast"
+  type: sort
+  q: "Which everyday defense is each one?"
+  buckets: ["Server-side validation", "Rate limiting", "Honeypot"]
+  items:
+    - { t: "Reject names containing `<`, `>` or `\"` — but allow O'Brien's apostrophe", b: 0 }
+    - { t: "Cap names at a sensible length, checked on the server", b: 0 }
+    - { t: "At most 5 sign-ups per hour from one source", b: 1 }
+    - { t: "A hidden form field; anything that fills it in is a bot", b: 2 }
+  explain: "None of these is the XSS fix, but each shrinks the attack surface: bad input, floods, and dumb automation."
+
+- after: "Why admin pages raise the stakes"
+  type: choice
+  q: "Stored XSS runs on a page an **admin** opens. What's the worst realistic outcome?"
+  options:
+    - { t: "The page looks broken", why: "Much worse is possible: the script runs with the admin's access." }
+    - "The script reads the admin's session token and the attacker takes over the admin account"
+    - { t: "Nothing, because admins use a separate browser", why: "Same browser, same page — the script runs as them." }
+  answer: 1
+  explain: "Injection + privileged viewer = account takeover. That's why this finding was high severity."
+
+- after: "Lab 1"
+  type: find
+  q: "Use the practice range's **injection sandbox** to break out of the attribute. When you succeed, it shows a codeword. What is it?"
+  steps:
+    - "Open the practice range's Injection sandbox (button below)"
+    - "Type a normal name first and look at the markup it builds"
+    - "Now type a value that **ends the attribute early** and adds something of your own"
+    - "Then tick **Escape quotes** and watch your attack become harmless text"
+  link: { href: "/labs/devtools.html#injection-sandbox", text: "Open the injection sandbox" }
+  accept: ['"?perimeter"?']
+  answer: "PERIMETER"
+  placeholder: "The codeword"
+  how: "Type something starting with a double quote, such as `x\" data-pwned=\"yes`. The quote closes `data-callsign`, and the rest becomes a brand-new attribute."
+  explain: "PERIMETER. You just did attribute injection, safely. Then the fix: once quotes become `&quot;`, your text can't leave the attribute."

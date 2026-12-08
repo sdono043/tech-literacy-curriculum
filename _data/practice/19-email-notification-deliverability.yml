@@ -1,0 +1,82 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Transactional vs. marketing"
+  type: sort
+  q: "Transactional (fine to send) or marketing (needs opt-in first)?"
+  buckets: ["Transactional", "Marketing — opt-in required"]
+  items:
+    - { t: "\"Your neighborhood account was approved — here's your sign-in link.\"", b: 0 }
+    - { t: "\"You replied to a Lost & Found post; here's the thread.\"", b: 0 }
+    - { t: "\"A neighbor just listed a bike in the marketplace.\"", b: 1 }
+    - { t: "\"Reminder: the party is Saturday,\" sent to everyone in the directory", b: 1 }
+    - { t: "A monthly \"what's new in the neighborhood\" roundup", b: 1 }
+  explain: "Transactional = a direct, expected response to something *that person* just did. Everything they didn't individually trigger needs permission first."
+
+- after: "Opt-in done right"
+  type: choice
+  q: "You're launching marketplace alert emails. How should the subscriber list start?"
+  options:
+    - { t: "With every resident, plus an unsubscribe link", why: "That's auto-subscribing people and making them leave — the opposite of opt-in." }
+    - "Empty — people join only by explicitly asking"
+    - { t: "With everyone who's ever posted a listing", why: "Posting a listing isn't asking for alert emails." }
+  answer: 1
+  explain: "Strictly opt-in means the list starts empty and is never seeded from the roster. Honest, and better for deliverability."
+
+- after: "Unsubscribe"
+  type: choice
+  q: "How does a one-click unsubscribe (and the `List-Unsubscribe` header) help the *sender*?"
+  options:
+    - { t: "It doesn't — it only loses subscribers", why: "The people leaving would have stopped reading anyway. The question is *how* they leave." }
+    - "People who can leave easily don't hit \"Report spam,\" which protects the sender's reputation"
+    - { t: "It's required for the email to be sent at all", why: "Mail sends without it; it just lands in spam more often." }
+  answer: 1
+  explain: "Spam reports wreck sender reputation; unsubscribes don't. Mail providers reward easy exits."
+
+- after: "Lab 2"
+  type: find
+  q: "Inspect real email plumbing. Open a legitimate newsletter in Gmail and view its original message. What result does Gmail show for **SPF**?"
+  steps:
+    - "In Gmail on a computer, open a newsletter you actually signed up for"
+    - "Click the **⋮** (More) menu next to Reply → **Show original**"
+    - "In the summary table at the top, find the **SPF** row"
+    - "While you're there, find the `List-Unsubscribe:` header further down"
+  link: { href: "https://mail.google.com", text: "Open Gmail" }
+  accept: ['"?pass"?( with ip.*)?']
+  answer: "PASS"
+  placeholder: "The word Gmail shows"
+  mono: false
+  near:
+    - { re: 'fail|softfail|neutral|none', msg: "That newsletter's sender isn't authenticated properly — notice that! Try a newsletter from a large, legitimate company." }
+    - { re: 'dkim|dmarc', msg: "Those are the other two rows. Read the SPF row's result." }
+  how: "The Show original summary lists SPF, DKIM and DMARC. For a legitimate newsletter each normally says **PASS**."
+  explain: "PASS means the server that sent the email is one the sender's domain lists in its DNS (Module 1) as allowed to send for it. Spam often fails these checks."
+
+- after: "App passwords"
+  type: choice
+  q: "What is a Gmail **app password**?"
+  options:
+    - { t: "Your normal Gmail password, saved in the app", why: "Never put your real password in code. App passwords exist so you don't have to." }
+    - "A separate, revocable password for one app, created after turning on 2-step verification"
+    - { t: "A password that only works on phones", why: "It works for whichever app you give it to, on any device." }
+  answer: 1
+  explain: "Scoped to one app and revocable on its own. It's still a secret: keep it server-side (Module 8), on the same account as the sender address."
+
+- after: "Bounces"
+  type: sort
+  q: "Hard bounce or soft bounce?"
+  buckets: ["Hard bounce (permanent)", "Soft bounce (temporary)"]
+  items:
+    - { t: "The address doesn't exist", b: 0 }
+    - { t: "An old carrier email-to-SMS address after the carrier shut the gateway down", b: 0 }
+    - { t: "The recipient's mailbox is full", b: 1 }
+    - { t: "The receiving server is temporarily unavailable", b: 1 }
+  explain: "Prune hard bounces. Repeatedly sending to dead addresses tells providers you don't maintain your list."
+
+- after: "Push vs. email"
+  type: choice
+  q: "A Lost & Found push alert will show on locked phones. What should its body say?"
+  options:
+    - { t: "The full post, including the owner's phone number", why: "Anyone near the locked phone could read it." }
+    - "Something generic, like \"New Lost & Found post\" — details after unlocking"
+    - { t: "Nothing; send everything by email instead", why: "Push is the right channel for instant alerts. Just keep the lock-screen text generic." }
+  answer: 1
+  explain: "Lock screens are public. Generic body, private details behind the unlock — a Module 12 privacy choice."

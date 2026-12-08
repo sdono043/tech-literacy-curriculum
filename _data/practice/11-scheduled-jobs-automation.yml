@@ -1,0 +1,66 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Cron Expression Syntax"
+  type: choice
+  q: "When does `0 13 * * 1` run?"
+  options:
+    - "Every Monday at 13:00 UTC"
+    - { t: "Every day at 1:00", why: "The last field, `1`, limits it to Mondays. And 13 is 1pm, not 1am." }
+    - { t: "Every 13 minutes on Mondays", why: "`0` in the minute field means \"at minute 0\". Every 13 minutes would be `*/13`." }
+    - { t: "On the 13th of every month", why: "The 13 is in the hour field. Day of month is the third field, `*`." }
+  answer: 0
+  explain: "Minute 0, hour 13, any day of month, any month, day of week 1 (Monday). pg_cron reads hours in UTC."
+
+- after: "Cron Expression Syntax"
+  type: text
+  q: "Write a cron expression for **every 15 minutes, Monday through Friday, 9am–4pm UTC**."
+  accept: ['\*/15 9-16 \* \* 1-5']
+  answer: "*/15 9-16 * * 1-5"
+  near:
+    - { re: '14-21', msg: "That's the Eastern-time conversion. This question asks for 9–4 in UTC directly." }
+    - { re: '^15 ', msg: "`15` means \"at minute 15\". Every 15 minutes is `*/15`." }
+    - { re: '0-4|1-4', msg: "Check the day-of-week range: Monday is 1, Friday is 5." }
+    - { re: '9-4|9-16 \* \* \*$', msg: "Check each field: minute, hour, day of month, month, day of week." }
+  hint: "Minute field `*/15`, hour field a range, then `* *`, then the weekday range."
+  explain: "`*/15 9-16 * * 1-5`. retire-time's real schedule is `*/15 14-21 * * 1-5` because it converts 9am–4pm *Eastern* to UTC."
+
+- after: "Cron Expression Syntax"
+  type: choice
+  q: "You want market hours (9am–4pm Eastern) but write `9-16` in the hour field. pg_cron reads it as UTC. Roughly when does the job actually run, Eastern time?"
+  options:
+    - { t: "9am–4pm, as intended", why: "pg_cron uses UTC. 9:00 UTC is early morning in the eastern US." }
+    - "Around 4–5am to 11am–noon — mostly before or early in the trading day"
+    - { t: "9pm–4am", why: "Eastern is *behind* UTC, so the times move earlier, not later." }
+  answer: 1
+  explain: "Eastern is 4–5 hours behind UTC (depending on daylight saving). Always convert to UTC before writing the expression."
+
+- after: "pg_net"
+  type: choice
+  q: "`net.http_post(...)` returns right away. Where do you look to see whether the Edge Function actually answered 200?"
+  options:
+    - { t: "The return value of `net.http_post`", why: "It returns immediately, before the HTTP call finishes — pg_net is asynchronous." }
+    - "The `net._http_response` table"
+    - { t: "`cron.job`", why: "That lists your scheduled jobs, not the HTTP results." }
+    - { t: "The browser's Network tab", why: "No browser is involved — the database makes this call." }
+  answer: 1
+  explain: "pg_net fires the request in the background. The response lands in `net._http_response` when it arrives."
+
+- after: "Authenticating Cron-to-Function"
+  type: sort
+  q: "You test the `check_prices` action with curl. What should each call get back?"
+  buckets: ["401 Unauthorized", "200 OK"]
+  items:
+    - { t: "No `x-cron-secret` header at all", b: 0 }
+    - { t: "`x-cron-secret` with the wrong value", b: 0 }
+    - { t: "`x-cron-secret` with the correct value", b: 1 }
+  explain: "Anyone can find the function's address. Only the caller who knows the shared secret should get prices checked."
+
+- after: "Running vs. Succeeding"
+  type: multi
+  q: "`cron.job_run_details` says your job **succeeded** every 15 minutes, but no alerts have gone out for days. What could explain it?"
+  options:
+    - "The Edge Function's URL changed"
+    - "`CRON_SECRET` was rotated but the job still sends the old one"
+    - "The Edge Function is crashing and returning 500"
+    - { t: "pg_cron isn't running the job", why: "The run log says it ran. Running isn't the problem — succeeding is." }
+  answer: [0, 1, 2]
+  explain: "\"Succeeded\" in the run log only means the SQL ran. Check `net._http_response` and log each run inside the function to know the work actually happened."

@@ -1,0 +1,73 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "The loop"
+  type: order
+  q: "Put the build loop in order."
+  steps:
+    - "**Direct** — state the goal and what \"done\" looks like"
+    - "The agent proposes a change as a pull request"
+    - "**Review** — read the description and Files changed; ask questions"
+    - "**Ship** — merge it"
+    - "**Verify** — confirm it actually works on the live site"
+  explain: "Your leverage is directing, reviewing and verifying. You don't have to write the code to own the outcome."
+
+- after: "Good requirements"
+  type: choice
+  q: "Which request will you be able to check as clearly done or not done?"
+  options:
+    - { t: "\"Make the services section nicer.\"", why: "Nicer how? There's no way to look and say yes or no." }
+    - "\"Group services by category, each collapsed by default with a count like *Carpentry (3)*; click to expand.\""
+    - { t: "\"Improve the UX.\"", why: "Too vague to test. Name the behavior you want." }
+    - { t: "\"Do whatever you think is best.\"", why: "Then you can't judge whether it's done — or right." }
+  answer: 1
+  explain: "A good requirement names the behavior, the edge cases and what done looks like. It's testable."
+
+- after: "Reviewing without coding"
+  type: choice
+  q: "A PR titled \"Update privacy policy wording\" shows `privacy.html` **and** `payments.js` under Files changed. What do you do?"
+  options:
+    - { t: "Merge — the title says it's just wording", why: "The diff is the truth; the title is a claim. One of these files doesn't match the claim." }
+    - "Ask why `payments.js` changed before merging"
+    - { t: "Close it and start over", why: "There may be a good reason. Ask first." }
+  answer: 1
+  explain: "Are the touched files the ones you'd expect? A wording change touching payments is a flag worth a plain-language question."
+
+- after: "Verify, don't trust"
+  type: choice
+  q: "The agent says the fix is live, but you still see the old version. What should you check first?"
+  options:
+    - { t: "Ask the agent to fix it again", why: "You don't know yet whether it's broken. Same symptom, two opposite causes." }
+    - "Check in a fresh context (private window), and confirm the change is merged to `main` and deployed"
+    - { t: "Assume it's fine — the agent said so", why: "\"It's fixed\" is a hypothesis, not a fact." }
+  answer: 1
+  explain: "A stale cache and a fix that never reached `main` look identical. Only verification against ground truth tells them apart."
+
+- after: "A durable feedback loop"
+  type: order
+  q: "Put one feedback cycle in order."
+  steps:
+    - "Collect the new feedback items"
+    - "Triage: ignore noise and tests; check whether it's already fixed"
+    - "Fix what's real, through a pull request"
+    - "Mark each handled item done (e.g. label it `feedback-processed`)"
+  explain: "The last step is what makes it a loop instead of a treadmill: next cycle skips what's already handled."
+
+- after: "Make decisions stick"
+  type: choice
+  q: "You decided sign-in will be email-only, on purpose, as a trade-off. How do you make sure that decision survives future sessions?"
+  options:
+    - { t: "Remember to mention it each time", why: "Decisions that live only in conversations get relitigated." }
+    - "Write it — and the *why* — into the project doc the agent reads every session (like `CLAUDE.md`)"
+    - { t: "Rely on the AI agent's memory", why: "The durable place is the project itself, where any person or agent can read it." }
+  answer: 1
+  explain: "Capture the decision and the reason in the project. That's what keeps it coherent across time and people."
+
+- after: "The recurring judgment traps"
+  type: sort
+  q: "Match each trap to the habit that defeats it."
+  buckets: ["Check it's merged and deployed", "Fresh context first", "Make it idempotent", "Escape output, constrain input"]
+  items:
+    - { t: "\"I pushed it, so it's live.\"", b: 0 }
+    - { t: "\"It's not showing\" after a deploy", b: 1 }
+    - { t: "Re-running an import duplicates everyone", b: 2 }
+    - { t: "A user's name runs as code on the admin page", b: 3 }
+  explain: "Every module left you a habit. The capstone is where you carry them all into something you ship."

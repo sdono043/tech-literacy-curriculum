@@ -120,7 +120,7 @@ This migration was necessary because the original `profiles_role_check` constrai
 ```sql
 SELECT cron.schedule(
   'check-price-alerts',
-  '*/15 9-16 * * 1-5',  -- every 15 min, 9am-4pm, Mon-Fri
+  '*/15 14-21 * * 1-5',  -- every 15 min, 14:00-21:00 UTC (9am-4pm Eastern in winter), Mon-Fri
   $$
   SELECT net.http_post(
     url := 'https://<your-project-ref>.supabase.co/functions/v1/price-alerts',
@@ -207,7 +207,7 @@ The values are set in the Supabase dashboard (Edge Functions → Manage Secrets)
 2. Verify it appears: `SELECT * FROM cron.job;`
 3. Wait one minute, then check the run log: `SELECT * FROM cron.job_run_details ORDER BY start_time DESC LIMIT 5;`
 4. Update it to run every 15 minutes: `SELECT cron.unschedule('test-job'); SELECT cron.schedule('test-job', '*/15 * * * *', 'SELECT now();');`
-5. Add market-hours logic: modify the schedule to `'*/15 9-16 * * 1-5'` (Mon-Fri, 9am-4pm server time — note: Supabase uses UTC, so adjust for your timezone).
+5. Add market-hours logic: modify the schedule to `'*/15 14-21 * * 1-5'` (Mon-Fri, 14:00–21:00 **UTC**, which is 9am–4pm Eastern in winter). pg_cron reads hours in UTC, so always convert from your own time zone. Module 11 covers this, including daylight saving time.
 6. Unschedule it when done: `SELECT cron.unschedule('test-job');`
 
 **Discussion Prompts:**

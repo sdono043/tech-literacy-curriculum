@@ -225,7 +225,7 @@
     words.sort(function (a, b) { return b.length - a.length; });
     var re = new RegExp('(^|[^A-Za-z0-9_-])(' + words.map(esc).join('|') + ')(?![A-Za-z0-9_])', 'i');
 
-    var SKIP = '.module-meta, code, pre, a, h1, h2, h3, h4, button, .term, .mermaid, svg, .self-check-status, .finish-card, .pager, script, style';
+    var SKIP = '.module-meta, .practice, .practice-summary, code, pre, a, h1, h2, h3, h4, button, .term, .mermaid, svg, .self-check-status, .finish-card, .pager, script, style';
     var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
         if (!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;

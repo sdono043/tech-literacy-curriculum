@@ -1,0 +1,126 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Primary Keys"
+  type: choice
+  q: "Why is `ticker` (like \"AAPL\") a bad primary key for the `positions` table?"
+  options:
+    - { t: "Tickers are too short", why: "Length isn't the problem — uniqueness is." }
+    - "It isn't unique: many users own AAPL, and one user can own it in several lots"
+    - { t: "Primary keys must be numbers", why: "retire-time uses UUIDs, which aren't plain numbers. They just have to be unique." }
+    - { t: "Tickers can't be searched", why: "You can filter on tickers fine; they just can't identify a single row." }
+  answer: 1
+  explain: "A primary key must be unique for every row, forever. A UUID like `a4b8c2d1-…` is; a ticker is not."
+
+- after: "Foreign Keys"
+  type: choice
+  q: "`positions.user_id` is defined as `UUID REFERENCES profiles(id) ON DELETE CASCADE`. A user deletes their account. What happens to their positions?"
+  options:
+    - { t: "They stay, pointing at a user that no longer exists", why: "That's the spreadsheet problem a foreign key prevents." }
+    - "The database deletes them automatically"
+    - { t: "The delete is blocked until you remove the positions by hand", why: "That would happen without `ON DELETE CASCADE`. With it, the database cleans up for you." }
+    - { t: "They're moved to an admin account", why: "Nothing in this constraint reassigns rows." }
+  answer: 1
+  explain: "`REFERENCES` makes the database reject positions for users that don't exist. `ON DELETE CASCADE` says: when the user goes, their positions go too."
+
+- after: "The Four SQL Operations"
+  type: sort
+  q: "Which SQL statement does each job?"
+  buckets: ["SELECT", "INSERT", "UPDATE", "DELETE"]
+  items:
+    - { t: "Show my positions sorted by ticker", b: 0 }
+    - { t: "Record a stock I just bought for the first time", b: 1 }
+    - { t: "I bought 5 more shares — change the count", b: 2 }
+    - { t: "I sold everything — remove the position", b: 3 }
+  explain: "Read, create, update, delete — CRUD. `UPDATE` and `DELETE` almost always need a `WHERE`, or they change every row."
+
+- after: "The Four SQL Operations"
+  type: text
+  q: "Finish the query so it returns only positions with more than 0 shares: `SELECT ticker, shares FROM positions ______`"
+  accept: ['where (positions\.)?shares ?> ?0']
+  answer: "WHERE shares > 0"
+  near:
+    - { re: '>= ?0', msg: "`>= 0` includes positions with zero shares. You want *more than* 0." }
+    - { re: '^shares', msg: "You need the keyword that filters rows first." }
+    - { re: '^having', msg: "`HAVING` filters after grouping. To filter rows, use the other one." }
+  hint: "The filter keyword, then the condition."
+  explain: "`WHERE shares > 0` filters rows before anything else happens. (SQL keywords aren't case-sensitive, but uppercase is the convention.)"
+
+- after: "JOINs"
+  type: choice
+  q: "Which of these needs a JOIN?"
+  options:
+    - { t: "Count all positions", why: "Everything you need is in `positions`." }
+    - "List each user's email next to the tickers they own"
+    - { t: "Find positions with more than 100 shares", why: "Shares live in `positions`, so one table is enough." }
+    - { t: "Sort positions by average cost", why: "`avg_cost` is in `positions`, so no second table is needed." }
+  answer: 1
+  explain: "Email lives in `profiles` and tickers live in `positions`. When the data you need spans two tables, you JOIN on the foreign key: `ON positions.user_id = profiles.id`."
+
+- after: "Relational vs. Document"
+  type: sort
+  q: "Relational (SQL) or document (NoSQL) — which fits better?"
+  buckets: ["Relational", "Document"]
+  items:
+    - { t: "A retirement app that sums each user's positions with `GROUP BY`", b: 0 }
+    - { t: "Users, positions and plans that all point at each other", b: 0 }
+    - { t: "A chat message with its replies stored inside it", b: 1 }
+    - { t: "A project where you genuinely don't know the shape of the data yet", b: 1 }
+  explain: "Relationships, queries across them, and aggregates favor relational. Self-contained, hierarchical or unknown-shape data favors documents."
+
+- after: "Indexes"
+  type: choice
+  q: "Nearly every query on `positions` filters by `user_id`. What should you index?"
+  options:
+    - "`user_id`"
+    - { t: "Every column, just in case", why: "Indexes take space and slow down every write. Index what you actually filter on." }
+    - { t: "Nothing — indexes are only for huge companies", why: "Without one, every query scans the whole table, row by row." }
+    - { t: "`avg_cost`", why: "You rarely filter on it. Index the columns your queries look things up by." }
+  answer: 0
+  explain: "Index the columns you filter on most — usually foreign keys like `user_id`. `CREATE INDEX positions_user_id_idx ON positions(user_id);`"
+
+- after: "Lab 2"
+  type: text
+  q: "Finish the query to count how many positions each user has: `SELECT user_id, COUNT(*) FROM positions ______`"
+  accept: ['group by (positions\.)?user_id']
+  answer: "GROUP BY user_id"
+  near:
+    - { re: '^where', msg: "`WHERE` filters rows. To get one count *per user*, you need to group them." }
+    - { re: '^order by', msg: "`ORDER BY` sorts. You need one row per user, which is a different clause." }
+  hint: "Two words, then the column you want one row per."
+  explain: "`GROUP BY user_id` makes one row per user, and `COUNT(*)` counts the rows in each group."
+
+# ---- SQL playground: real queries against a sample retire-time database ----
+- after: "The Four SQL Operations"
+  type: sql
+  q: "**Write a real query.** Show the `ticker` and `shares` of every position owned by user `u1`, sorted by ticker (A to Z)."
+  starter: "SELECT *\nFROM positions;"
+  solution: "SELECT ticker, shares\nFROM positions\nWHERE user_id = 'u1'\nORDER BY ticker;"
+  ordered: true
+  hint: "You need three clauses: which columns (`SELECT`), which rows (`WHERE user_id = 'u1'`), and the order (`ORDER BY`)."
+  explain: "`SELECT ticker, shares FROM positions WHERE user_id = 'u1' ORDER BY ticker;` Text values like `'u1'` go in single quotes."
+
+- after: "Lab 2"
+  type: sql
+  q: "**Total invested per user.** For positions with more than 0 shares, show each `user_id` and the total of `shares * avg_cost`, biggest total first."
+  starter: "SELECT user_id, \nFROM positions\n"
+  solution: "SELECT user_id, SUM(shares * avg_cost) AS total_invested\nFROM positions\nWHERE shares > 0\nGROUP BY user_id\nORDER BY total_invested DESC;"
+  ordered: true
+  hint: "`SUM(shares * avg_cost)` with `GROUP BY user_id`. Filter with `WHERE` before grouping, and sort with `ORDER BY … DESC`."
+  explain: "`WHERE` drops the zero-share rows first, `GROUP BY` makes one row per user, `SUM` adds up each group, and `DESC` puts the biggest first."
+
+- after: "Lab 3"
+  type: sql
+  q: "**Use a JOIN.** Show each owner's `email` next to the `ticker` and `shares` of their positions. Skip positions with 0 shares, and sort by email, then ticker."
+  starter: "SELECT profiles.email, positions.ticker, positions.shares\nFROM positions\n"
+  solution: "SELECT profiles.email, positions.ticker, positions.shares\nFROM positions\nJOIN profiles ON positions.user_id = profiles.id\nWHERE positions.shares > 0\nORDER BY profiles.email, positions.ticker;"
+  ordered: true
+  hint: "Add `JOIN profiles ON positions.user_id = profiles.id`, then `WHERE` and `ORDER BY profiles.email, positions.ticker`."
+  explain: "The `ON` clause connects each position's `user_id` to the matching profile's `id`, so one result row can hold data from both tables."
+
+- after: "Lab 3"
+  type: sql
+  q: "**LEFT JOIN challenge.** List the `email` of every user who has **no positions at all**."
+  starter: "SELECT profiles.email\nFROM profiles\n"
+  solution: "SELECT profiles.email\nFROM profiles\nLEFT JOIN positions ON positions.user_id = profiles.id\nWHERE positions.id IS NULL;"
+  ordered: false
+  hint: "A `LEFT JOIN` keeps every profile, even ones with no matching position. For those, the position columns are `NULL`."
+  explain: "`LEFT JOIN … WHERE positions.id IS NULL` finds the profiles with nothing on the other side. A plain (inner) `JOIN` would drop them entirely. (`WHERE id NOT IN (SELECT user_id FROM positions)` also works.)"

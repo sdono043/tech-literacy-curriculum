@@ -1,0 +1,12 @@
+{
+  "briefing": {
+    "unit": "recon",
+    "date": "2026-11-11",
+    "status": "ready",
+    "missions": [
+      { "id": 1, "name": "Map the route", "codeword": "ANVIL" },
+      { "id": 2, "name": "Check the relay", "codeword": "BEACON" },
+      { "id": 3, "name": "Report back", "codeword": "CITADEL" }
+    ]
+  }
+}

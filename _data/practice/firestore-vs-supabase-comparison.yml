@@ -1,0 +1,55 @@
+# Interactive practice checks for this deep dive. See assets/js/practice.js for the format.
+- after: "The Fundamental Difference"
+  type: sort
+  q: "Firestore or Supabase?"
+  buckets: ["Firestore", "Supabase"]
+  items:
+    - { t: "Collections of JSON documents with no required schema", b: 0 }
+    - { t: "Security written in its own rules language", b: 0 }
+    - { t: "Tables with typed columns, queried with SQL", b: 1 }
+    - { t: "Security written as SQL policies (RLS)", b: 1 }
+    - { t: "Open source; you can host it yourself", b: 1 }
+  explain: "Document database vs. Postgres with an API. That one difference shapes modeling, querying, security and lock-in."
+
+- after: "1. Create a User Record"
+  type: choice
+  q: "When a new user signs in, who creates their profile record in the retire-time Supabase design?"
+  options:
+    - { t: "The browser, right after sign-in", why: "That's the Firestore example. Here, the client never touches `profiles` directly." }
+    - "A database trigger on `auth.users`, running server-side"
+    - { t: "An admin, by hand", why: "It happens automatically for every new user." }
+  answer: 1
+  explain: "`on_auth_user_created` fires after each new auth user and inserts the profile. The CHECK constraint on `role` applies, and the browser can't pick its own role."
+
+- after: "2. Write a Security Rule"
+  type: text
+  q: "Firestore's rule checks `request.auth.uid == resource.data.user_id`. Type the matching condition you'd put inside a Supabase RLS `USING ( … )` clause."
+  accept: ['auth\.uid\(\) ?= ?user_id', 'user_id ?= ?auth\.uid\(\)']
+  answer: "auth.uid() = user_id"
+  near:
+    - { re: 'request\.auth', msg: "That's Firestore's syntax. In Supabase, the signed-in user's ID comes from a SQL function." }
+    - { re: '==', msg: "SQL compares with a single `=`." }
+  hint: "Supabase's function for the signed-in user's ID, compared with the row's owner column."
+  explain: "Same intent, different language: `request.auth.uid` in Firestore is `auth.uid()` in Supabase's SQL."
+
+- after: "Where Firestore Wins"
+  type: sort
+  q: "Based on this deep dive, which platform fits each project better?"
+  buckets: ["Firestore", "Supabase"]
+  items:
+    - { t: "A chat app where every client needs instant live updates", b: 0 }
+    - { t: "A quick prototype where the data model keeps changing", b: 0 }
+    - { t: "An admin dashboard that sums and groups data across all users", b: 1 }
+    - { t: "Financial data where shares must always be a number and roles a fixed list", b: 1 }
+  explain: "Real-time and schemaless speed favor Firestore. Relationships, aggregates and enforced integrity favor Postgres — which is why retire-time chose Supabase."
+
+- after: "Migration Path"
+  type: order
+  q: "Put the Firestore → Supabase migration in order."
+  steps:
+    - "Export the Firestore data to JSON"
+    - "Design the relational schema (tables, types, keys)"
+    - "Write a script that loads the exported data into the tables"
+    - "Port the security rules to RLS policies"
+    - "Update the client code and move Cloud Functions to Edge Functions"
+  explain: "Data first, then the rules that protect it, then the code that uses it. (Module 18's ETL and idempotency lessons apply to the load script.)"

@@ -8,8 +8,8 @@
 **Prerequisite:** Module 2 (DevTools), Module 5 (Databases), Module 7 (Authentication)
 **Leads into:** Module 12 (Data Privacy & Sensitive Data)
 
-**Sequencing note:** You've learned to read traffic (M2), store data (M5), and tell identity from
-permission (M6). This module shows how those combine into the web's most common serious bug — one
+**Sequencing note:** You've learned to read traffic (Module 2), store data (Module 5), and tell identity from
+permission (Module 7). This module shows how those combine into the web's most common serious bug — one
 user's input running as code in another user's browser — using a **real, already-fixed**
 vulnerability from `windsor-swan` so nothing here is hypothetical.
 
