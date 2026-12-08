@@ -69,10 +69,14 @@ Status key: ✅ published · ✍️ drafted · 🔜 planned
 3. Use the **Discussion Prompts** to check understanding — out loud, with a study partner, or in writing.
 4. Finish with the **Self-Check** — if you can't honestly tick a box, go back to that concept.
 
-Most modules can be done against **your own project**. If you don't have one yet, every
-module's built-in practice checks, the [DevTools practice range](labs/devtools.html), and the SQL
-playground in Modules 5 and 14 give you something real to work on. The example apps the modules
-describe are private, so you'll never need access to them.
+You don't need an app of your own. The **[Maple Hollow practice app](labs/commons.html)** is a
+made-up neighborhood site with sign-ups, a marketplace, an admin page, a neighbor map built from
+county parcel records, email, and a deliberately breakable security bug. The labs in Modules 2 and
+16–19 use it, and everything you do there stays in your browser. Add the
+[DevTools practice range](labs/devtools.html), the SQL playground in Modules 5 and 14, and each
+module's practice checks, and every lab has something real to work on. The real apps the modules
+describe are private, so you'll never need access to them. If you do have a project of your own,
+most labs work on it too.
 
 ---
 

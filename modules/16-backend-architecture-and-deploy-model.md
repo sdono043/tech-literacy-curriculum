@@ -127,6 +127,8 @@ A real worked example from the Firebase project:
 
 **Goal:** Turn the reference table into a drawing of *your* system.
 
+> **No app of your own yet?** Map the [Maple Hollow practice app](../labs/commons.html) instead. Its **Under the hood** tab lists its pieces: the static frontend, its functions, its database collections, the session token, and the public data feeds it pulls in.
+
 **Steps:**
 
 1. List the top-level files/folders of your project. Label each: **frontend code**, **backend code**, **data**, **policy/config**, **identity**. (Data usually has *no* file — it lives in the cloud, not the repo.)
@@ -141,6 +143,8 @@ A real worked example from the Firebase project:
 ## Lab 2: Watch the Two Paths in the Network Tab
 
 **Goal:** See Path A vs. Path B with your own eyes (builds on Module 2's DevTools skills).
+
+> **In the practice app:** Maple Hollow has no real server, so its "backend" is simulated in the page. Every read and write is labeled **Path A · direct** or **Path B · function** in the **Backend log** on the **Under the hood** tab, and in the DevTools **Console**. Open the Marketplace (a read), then post a listing (a write), and compare the two log lines. Its real network requests are the public data feeds: the county parcel file and the outage tile.
 
 **Steps:**
 
@@ -172,6 +176,8 @@ A real worked example from the Firebase project:
 
 **Goal:** Read a real policy and locate exactly where "direct access" is allowed vs. denied.
 
+> **In the practice app:** open the DevTools **Console** and run `mapleHollow.direct.write("listings", { title: "hi", status: "approved" })`. With the write rules **Locked** (on **Under the hood**), you get `PERMISSION_DENIED`. Switch them to **Open** and run it again: your listing goes live with no validation, no rate limit and no admin review. That's exactly why the rules matter even when all your writes go through functions.
+
 **Steps:**
 
 1. Open your `firestore.rules` (or your RLS policies). Find a table/collection with read allowed but write **not** allowed for ordinary users.
@@ -186,6 +192,8 @@ A real worked example from the Firebase project:
 ## Lab 5 (Capstone): The "I Changed It But Nothing Happened" Post-Mortem
 
 **Goal:** Diagnose a stale-deploy incident from first principles.
+
+> **Replay it in the practice app:** on **Under the hood → Deploys**, merge pull request #7 (it adds a Garden Club page). Visit **Garden Club**, then check the **Backend log**. Then run the functions deploy and visit again.
 
 **Scenario (real):** A feature was added by editing three files — a frontend list, a server-side allow-list *inside a function*, and an admin label. The PR was merged. The frontend change was live within a minute. But the feature still didn't work. Minutes later it suddenly started working, with no further code change.
 

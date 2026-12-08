@@ -88,3 +88,36 @@
   placeholder: "The codeword"
   how: "Type something starting with a double quote, such as `x\" data-pwned=\"yes`. The quote closes `data-callsign`, and the rest becomes a brand-new attribute."
   explain: "PERIMETER. You just did attribute injection, safely. Then the fix: once quotes become `&quot;`, your text can't leave the attribute."
+
+# ---- Maple Hollow practice app ----
+- after: "Lab 2"
+  type: find
+  q: "In the practice app, plant a stored XSS probe as **Riley**, then view it as **Alex (admin)**. The **Security monitor** logs an incident. What is its code?"
+  steps:
+    - "Signed in as **Riley**, open **Marketplace** and post a listing with a photo name that starts with a double quote, such as `x\" onmouseover=\"alert('XSS')`"
+    - "Switch to **Alex (admin)** and open **Admin**. Hover over the new listing's photo"
+    - "Open **Under the hood** and read the **Security monitor**"
+  link: { href: "/labs/commons.html#marketplace", text: "Open the practice app" }
+  accept: ['"?(code:? )?heron"?']
+  answer: "HERON"
+  placeholder: "The incident code"
+  near:
+    - { re: '(code:? )?lantern', msg: "That's the code for a fix that held. Make sure both fixes are off (old escaper, Fix 2 unticked), then plant the probe again." }
+  how: "The title field rejects quotes, so use the **Photo** field. A value like `x\" onmouseover=\"alert('XSS')` closes `data-photo` early and adds an event handler."
+  explain: "HERON. Your text left the attribute and became code on the admin's page, where it could read the admin's session token from localStorage."
+
+- after: "Lab 2"
+  type: find
+  q: "Now prove a fix. Turn on **one** of the two fixes, make the admin view a probe again, and read the Security monitor. What code does it log when the fix holds?"
+  steps:
+    - "On **Under the hood**, choose the hardened escaper (Fix 1), **or** tick Fix 2"
+    - "If you chose Fix 2, reject the old listing as Alex and post a new probe as Riley (Fix 2 only affects new uploads)"
+    - "Open **Admin** as Alex, then read the **Security monitor**"
+  link: { href: "/labs/commons.html#hood", text: "Open the practice app" }
+  accept: ['"?(code:? )?lantern"?']
+  answer: "LANTERN"
+  placeholder: "The all-clear code"
+  near:
+    - { re: '(code:? )?heron', msg: "That's still the attack code. The injected listing is probably still in the review queue. With Fix 1 on, open Admin again; with Fix 2, reject the old listing and post a fresh probe." }
+  how: "With Fix 1, quotes become `&quot;` and your probe shows as text. With Fix 2, the server stores the photo as `photo.png`, so the quote never reaches the page."
+  explain: "LANTERN. Either layer alone stopped it. Real apps keep both, so one mistake doesn't reopen the hole."

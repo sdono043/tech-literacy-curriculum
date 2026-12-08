@@ -165,6 +165,8 @@ Finding a feed isn't the same as being able to rely on it. Check it the way you'
 
 Many features are built to detect a *bad* condition and stay quiet otherwise: a fraud check that finds nothing suspicious, a monitoring script that reports all-clear, a status banner that only appears during an outage. These are the hardest bugs to catch, because "nothing happened" looks identical whether the code is working or silently failing. This lab uses a real example: a neighborhood outage-status banner that calls a utility company's public outage map (a tile-based API, e.g. KUBRA — the vendor many US utilities use to power their outage maps) and shows a banner only when the learner's neighborhood falls inside an active outage polygon.
 
+> **Practice it first:** the [Maple Hollow practice app](../labs/commons.html) has an outage banner that works the same way. On its **Under the hood** tab, set the outage feed to **Normal**, **Storm drill**, **Mystery 1** or **Mystery 2**, then load **Home** with the Network tab open. Three of the four modes show the same calm message. Only the Network tab tells you which one is really fine.
+
 **Steps:**
 
 1. Open DevTools → **Network** tab → filter to **Fetch/XHR** (or **Img**, since map tiles are often requested as image-like assets even though they encode structured/vector data).

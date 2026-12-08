@@ -4,7 +4,7 @@
 
 **Status:** Draft v1 — built from a live hands-on session, November 2026
 **Track:** 5 — Architecture, Security & Shipping
-**Format:** Guided reading + **authorized** hands-on testing against your own app
+**Format:** Guided reading + **authorized** hands-on testing in the Maple Hollow practice app (or an app you own)
 **Prerequisite:** Module 2 (DevTools), Module 5 (Databases), Module 7 (Authentication)
 **Leads into:** Module 12 (Data Privacy & Sensitive Data)
 
@@ -136,15 +136,31 @@ takeover. (This is the concrete link back to Module 7.)
 - Why was the *same* string harmless as visible text but dangerous inside the attribute?
 - Which exact characters had to be escaped to make the attribute context safe?
 
-## Lab 2: Confirm a fix on **your own** app (authorized testing)
+## Lab 2: Attack, then fix, a stored XSS bug (authorized testing)
 
-**Goal:** Reproduce the real diagnostic — safely, on something you own.
+**Goal:** Reproduce the real diagnostic, safely, on an app you're allowed to test.
 
-**Prerequisites:** An app *you own* that stores and re-displays user input (a name, a title, a
-comment). If you don't have one, do this against a deliberately-vulnerable practice app such as
-**OWASP Juice Shop** (built for this) — never a site you don't control.
+**Where to do it:** Use the **[Maple Hollow practice app](../labs/commons.html)**. It's a made-up
+neighborhood site with the same bug this module describes, built so you can attack it safely.
+It runs entirely in your browser, so nobody else is affected. You have three accounts to test
+with: Riley and Morgan (residents) and Alex (admin). If you already have an app of your own that
+stores and re-displays user input, you can repeat the lab there too. Never test a site you don't
+own or have permission to test.
 
-**Steps:**
+**Steps in the practice app:**
+
+1. Signed in as **Riley**, open **Marketplace** and post a listing. In the **Photo** field, type
+   a benign probe that starts with a double quote, such as `x" onmouseover="alert('XSS')`.
+2. Switch to **Alex (admin)** and open **Admin**. Your listing is waiting for review. Move your
+   mouse over its photo. If a dialog pops up, your text escaped the attribute and became code,
+   on the page an admin sees.
+3. Open **Under the hood**. The **Security monitor** logged the incident, with a code.
+4. Turn on **Fix 1** (the hardened escaper) and open **Admin** again. Your probe now shows as
+   harmless text, and the monitor logs that the fix held.
+5. Switch back to the old escaper, reject the listing, and turn on **Fix 2** instead. Post a new
+   probe. The server renames the photo to `photo.<ext>`, so the attack never gets stored.
+
+**Steps on your own app (optional):**
 
 1. Choose a stored field you control. Enter a **benign** probe as the value — the classic is a
    harmless `alert`, e.g. a value that, if the app were vulnerable, would pop a dialog. The goal
@@ -159,6 +175,7 @@ comment). If you don't have one, do this against a deliberately-vulnerable pract
 
 **Discussion prompts:**
 
+- The title field rejected `<` and `"` but the photo name didn't. What does that tell you about validating *every* field?
 - Why is an `alert` the standard *proof-of-concept* — what does it demonstrate without causing harm?
 - You tested the visible-text spot and it was safe. Why must you *also* test the attribute spot before declaring the field clean?
 
@@ -193,7 +210,7 @@ comment). If you don't have one, do this against a deliberately-vulnerable pract
 
 ## Notes for Curriculum Build-Out (Next Steps)
 
-- Consider a guided run through **OWASP Juice Shop** as the universal "app you're allowed to break" so every learner can do Lab 2 regardless of whether they have their own project.
+- Done: the Maple Hollow practice app (`/labs/commons.html`) is now the universal "app you're allowed to break" for Lab 2. A guided OWASP Juice Shop run could still be a stretch exercise.
 - Consider a short companion on **Content-Security-Policy (CSP)** as an additional output-side defense, tying back to the headers seen in Module 2.
 - Consider briefly placing XSS within the **OWASP Top 10** so learners have the industry map.
 - Source session used for this draft: the windsor-swan stored attribute-injection XSS (an uploaded photo named to break out of a `data-photo="…"` attribute), its two-part fix (hardened quote-escaping + server-side restriction of the filename to `photo.<ext>`), the surrounding `isSafeText` validation / rate limits / honeypot, and the owner's authorized-testing question: "How would I exploit that critical vuln? Could I test that on myself since I have three accounts?"

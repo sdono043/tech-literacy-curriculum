@@ -33,9 +33,9 @@
   q: "Same person, or not? (Each pair is at the same address.)"
   buckets: ["Same person", "Not the same person"]
   items:
-    - { t: "\"Sam\" (sign-up) and \"Samuel Reyes\" (record)", b: 0 }
-    - { t: "\"Jay\" (sign-up) and \"James Amato\" (record)", b: 0 }
-    - { t: "\"Jay Amato\" (sign-up) and the James in \"Rachel & James Amato\" (ticket)", b: 0 }
+    - { t: "\"Sam\" (sign-up) and \"Samuel Brandt\" (record)", b: 0 }
+    - { t: "\"Jay\" (sign-up) and \"James Calloway\" (record)", b: 0 }
+    - { t: "\"Jay Calloway\" (sign-up) and the James in \"Rachel & James Calloway\" (ticket)", b: 0 }
     - { t: "\"Jay Smith\" and \"Jay Jones\"", b: 1 }
   explain: "Prefix match (Sam/Samuel), a nickname table (Jay/James), splitting multi-person strings (Rachel & James), and requiring the same last name (Smith ≠ Jones)."
 
@@ -45,7 +45,7 @@
   options:
     - { t: "A looser prefix match", why: "\"Jay\" isn't the start of \"James\" no matter how loose the prefix check is — and looser rules cause false merges." }
     - "A nickname table (Jay → James, Bob → Robert, …)"
-    - { t: "Ignore first names entirely", why: "Then every Amato at the address would merge into one person." }
+    - { t: "Ignore first names entirely", why: "Then every Calloway at the address would merge into one person." }
     - { t: "Match on address only", why: "Households have several people. That would merge Rachel and James." }
   answer: 1
   explain: "Some nicknames aren't prefixes. A small lookup table catches them, while the last-name rule keeps unrelated people apart."
@@ -57,7 +57,7 @@
   items:
     - { t: "Two different neighbors shown as one person", b: 0 }
     - { t: "One home's record ends up attributed to the wrong family", b: 0 }
-    - { t: "\"Jay Amato\" and \"James Amato\" both listed for the same home", b: 1 }
+    - { t: "\"Jay Calloway\" and \"James Calloway\" both listed for the same home", b: 1 }
     - { t: "The same vendor appears twice in the directory", b: 1 }
   explain: "A false split is visible and annoying; a false merge can hide or expose the wrong person. On a neighbor map, lean toward the split."
 
@@ -70,3 +70,39 @@
     - { t: "To make records load faster", why: "It's about trust, not speed." }
   answer: 1
   explain: "Provenance answers \"where did this come from?\" later. Combined with a verified summary like \"Imported 95, skipped 2,\" it's how you trust a migration."
+
+# ---- Maple Hollow practice app ----
+- after: "Lab 2"
+  type: find
+  q: "On the practice app's **Neighbor map**, with all four matching rules on, how is the household at **4 Birch Lane** shown?"
+  steps:
+    - "Open the practice app's **Neighbor map** and click lot **4** on Birch Lane"
+    - "Read *Shown on the map as*, and the list under *How the name was built*"
+    - "Turn off the nickname table, then the split rule, and watch what changes"
+  link: { href: "/labs/commons.html#map", text: "Open the neighbor map" }
+  accept: ['"?jay (&|and) rachel calloway"?']
+  answer: "Jay & Rachel Calloway"
+  placeholder: "The name as shown"
+  mono: false
+  near:
+    - { re: '.*james.*', msg: "James is still showing, so a rule is off. Turn all four rules on." }
+    - { re: '.*·.*', msg: "Two separate groups means the split rule is off. Turn it on." }
+  how: "Sign-up **Jay Calloway**, ticket **Rachel & James Calloway**, and county record **James Calloway**. Split the ticket, then the nickname table matches Jay to both Jameses, and the sign-up name wins."
+  explain: "Jay & Rachel Calloway. It takes all four rules: split the ticket, match Jay to James by nickname, require the same last name, and let the sign-up name win."
+
+- after: "Lab 3"
+  type: find
+  q: "In the practice app (as **Alex**, on **Admin**), run the mailing-list import **twice**. What summary does the **second** run print?"
+  steps:
+    - "Sign in as **Alex (admin)** and open **Admin**"
+    - "Under *Import services from the old mailing list*, click **Run import** and read the summary"
+    - "Click **Run import** again, without changing anything"
+  link: { href: "/labs/commons.html#admin", text: "Open the practice app" }
+  accept: ['✓? ?"?imported 0,? skipped 12"?']
+  answer: "Imported 0, skipped 12"
+  placeholder: "Imported …, skipped …"
+  mono: false
+  near:
+    - { re: '.*imported 10,? skipped 2.*', msg: "That's the first run: 2 duplicates (vendors listed under two categories). Run it again." }
+  how: "The first run prints **Imported 10, skipped 2**. On the second, every name already exists, so all 12 are skipped."
+  explain: "Imported 0, skipped 12. The importer is idempotent: running it twice is harmless. Turn off the duplicate check and run it again to see the mess a non-idempotent importer makes."
