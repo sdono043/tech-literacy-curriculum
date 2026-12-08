@@ -44,7 +44,7 @@ Git solves this by tracking every change to every file as a permanent, addressab
 
 ### Repository, Commit, Branch — The Three Mental Models
 
-A **repository** (or "repo") is the project's container: all files, all history, all branches, everything. The retire-time project lives at `github.com/sdono043/cyber-stock-monitor` — that URL is the repository. When you work on it locally, you have a copy ("clone") of that container on your machine that stays in sync with the remote.
+A **repository** (or "repo") is the project's container: all files, all history, all branches, everything. This curriculum's own repository is at `github.com/sdono043/tech-literacy-curriculum` — that URL is the repository. When you work on it locally, you have a copy ("clone") of that container on your machine that stays in sync with the remote.
 
 A **commit** is a labeled snapshot. Every commit has a unique ID (a 40-character hash like `b5d8e5a...`), a human-readable message, an author, a timestamp, and a pointer to its parent commit. The commit message is not a formality — it's the documentation that future readers (including yourself in six months) use to understand *why* a change was made, not just what changed.
 
@@ -113,8 +113,8 @@ Reading commit history is a core skill: understanding why a piece of code exists
 
 ### Steps
 
-1. Open the retire-time repository (`github.com/sdono043/cyber-stock-monitor`) or any repository with a rich history.
-2. Navigate to **Pull requests → Closed**. Find a PR that added a significant feature (look for titles starting with `feat:`).
+1. Open this curriculum's own repository, [`github.com/sdono043/tech-literacy-curriculum`](https://github.com/sdono043/tech-literacy-curriculum), or any public repository with a rich history. (retire-time's repository is private, but this one was built the same way: every change arrived as a pull request.)
+2. Navigate to **Pull requests → Closed**. Find a PR that added a significant feature (for example, the one that added the interactive practice checks).
 3. Read the PR title and description. Answer: what problem was this solving? What was the state before this change?
 4. Click into the PR's **Commits** tab. Read each commit message in order. Do they tell a coherent story of how the work progressed?
 5. Click the **Files changed** tab. Without reading the code in detail, identify: how many files changed? Were there only additions, or also deletions?

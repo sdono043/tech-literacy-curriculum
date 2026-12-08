@@ -41,3 +41,4 @@ exclude:
   - Gemfile.lock
   - vendor/
   - node_modules/
+  - starter/retire-time/build-zip.py

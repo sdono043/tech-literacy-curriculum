@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retire Time Admin (starter)</title>
+  <meta name="theme-color" content="#2554c7">
+  <!-- Module 9, Lab 3: a second installable app from the same site, with its own name and icon. -->
+  <link rel="manifest" href="admin-manifest.json">
+  <link rel="apple-touch-icon" href="icons/admin-icon-192.png">
+  <link rel="stylesheet" href="shared.css">
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">Retire <span>Time</span> <small class="muted">admin</small></h1>
+    <nav><a href="index.html">Back to the app</a></nav>
+  </header>
+
+  <main class="wrap" id="main">
+    <section id="auth-screen" class="card" aria-labelledby="auth-h">
+      <h2 id="auth-h">Sign in to the admin console</h2>
+      <form class="inline" id="sign-in-form">
+        <label class="field">Email <input type="email" required autocomplete="email"></label>
+        <button class="btn" type="submit">Email me a sign-in link</button>
+        <button class="btn btn-ghost" type="button" id="google">Sign in with Google</button>
+      </form>
+      <p id="auth-out" role="status"></p>
+    </section>
+
+    <section id="denied" class="card notice" hidden>
+      <h2>Access denied</h2>
+      <p>You're signed in, but your account isn't an admin.</p>
+      <p class="muted">This screen is only a convenience. The real protection is inside the database: try <code>sb.rpc('admin_get_users')</code> in the DevTools Console and read the error (Module 7, Lab 2).</p>
+    </section>
+
+    <div id="dashboard" hidden>
+      <div class="stats">
+        <div class="admin-stat"><div class="value" id="s-total">–</div><div class="label">Users</div></div>
+        <div class="admin-stat"><div class="value" id="s-new">–</div><div class="label">New this week</div></div>
+        <div class="admin-stat"><div class="value" id="s-active">–</div><div class="label">Active this week</div></div>
+        <div class="admin-stat"><div class="value" id="s-dormant">–</div><div class="label">Dormant (90+ days)</div></div>
+        <div class="admin-stat"><div class="value" id="s-ghosts">–</div><div class="label">Ghosts (no positions or plans)</div></div>
+      </div>
+      <section class="card" aria-labelledby="adopt-h">
+        <h2 id="adopt-h">Feature adoption</h2>
+        <ul id="adoption"></ul>
+      </section>
+      <section class="card" aria-labelledby="tick-h">
+        <h2 id="tick-h">Most-held tickers</h2>
+        <ul class="chips" id="tickers"></ul>
+      </section>
+      <section class="card" aria-labelledby="users-h">
+        <h2 id="users-h">Users</h2>
+        <p class="muted">Counts only. An admin console shouldn't show anyone's holdings or dollar amounts (Module 13).</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways on small screens"><table>
+          <thead><tr><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Joined</th><th scope="col">Last sign-in</th><th scope="col" class="num">Positions</th><th scope="col" class="num">Plans</th><th scope="col" class="num">Alerts</th></tr></thead>
+          <tbody id="users"></tbody>
+        </table></div>
+      </section>
+    </div>
+    <p id="err" class="error" role="alert"></p>
+  </main>
+
+  <script>
+  (async function () {
+    var $ = function (id) { return document.getElementById(id); };
+    if (!RT.configured) { RT.setupNotice($('main')); return; }
+    RT.wireSignIn($('sign-in-form'), $('google'), $('auth-out'));
+
+    // Module 7: authentication first (who are you?), then authorization (what may you do?).
+    async function initAuth() {
+      var session = (await sb.auth.getSession()).data.session;
+      if (!session) { RT.show($('auth-screen')); return; }
+      RT.hide($('auth-screen'));
+
+      // Client-side role check: only decides which screen to show. Anyone can skip it in
+      // DevTools, which is fine, because the database functions check the role again.
+      var me = await sb.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+      if (!me.data || me.data.role !== 'admin') { $('denied').hidden = false; return; }
+      $('dashboard').hidden = false;
+      load();
+    }
+    sb.auth.onAuthStateChange(function (event) { if (event === 'SIGNED_IN') initAuth(); });
+
+    async function load() {
+      // Module 13, Lab 3: handle the failure case with a clear message, not a blank screen.
+      var a = await sb.rpc('admin_get_analytics');
+      if (a.error) { RT.text($('err'), 'Couldn\'t load analytics: ' + a.error.message); return; }
+      var d = a.data;
+      RT.text($('s-total'), d.total_users); RT.text($('s-new'), d.signups_7d); RT.text($('s-active'), d.active_7d);
+      RT.text($('s-dormant'), d.dormant); RT.text($('s-ghosts'), d.ghosts);
+      var ul = $('adoption'); ul.textContent = '';
+      Object.keys(d.feature_adoption).forEach(function (k) {
+        var n = d.feature_adoption[k], pct = d.total_users ? Math.round(100 * n / d.total_users) : 0;
+        ul.appendChild(RT.el('li', k + ': ' + n + ' users (' + pct + '%)'));
+      });
+      var chips = $('tickers'); chips.textContent = '';
+      d.top_tickers.forEach(function (t) { chips.appendChild(RT.el('li', t.ticker + ' · ' + t.holders)); });
+
+      var u = await sb.rpc('admin_get_users');
+      if (u.error) { RT.text($('err'), 'Couldn\'t load users: ' + u.error.message); return; }
+      var tb = $('users'); tb.textContent = '';
+      u.data.forEach(function (r) {
+        var tr = document.createElement('tr');
+        [r.email, r.role, new Date(r.joined).toLocaleDateString(), r.last_sign_in ? new Date(r.last_sign_in).toLocaleDateString() : 'never'].forEach(function (v) { tr.appendChild(RT.el('td', v)); });
+        [r.positions, r.plans, r.alerts].forEach(function (v) { tr.appendChild(RT.el('td', v, 'num')); });
+        tb.appendChild(tr);
+      });
+    }
+
+    initAuth();
+  })();
+  </script>
+</body>
+</html>

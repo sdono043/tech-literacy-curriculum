@@ -164,6 +164,8 @@ To monitor: query `cron.job_run_details` to see recent run history, and add logg
 
 ## Lab 2: Schedule a Price Check During Market Hours
 
+> **Ready-made version:** `sql/05-schedule-price-checks.sql` in the [Retire Time starter kit](../starter/retire-time/) does this lab's steps 2–3 for the kit's `price-alerts` function, and keeps the secret in Supabase Vault so it isn't stored in plain text in the job.
+
 **Goal:** Create a job that runs every 15 minutes on weekdays during US market hours.
 
 **Steps:**

@@ -205,7 +205,7 @@ The rule of thumb: index the columns you filter on most often (foreign keys like
 
 **Goal:** Build fluency with SELECT, WHERE, ORDER BY, and aggregate functions using realistic data.
 
-**Prerequisites:** Access to a Supabase project with the retire-time schema (or the SQL editor in any PostgreSQL tool).
+**Where to do it:** Start in the **SQL playground** checks on this page: they run real SQL against a sample copy of the retire-time data, right in your browser. To work in a real database, set up a free Supabase project with step 1 of the [Retire Time starter kit](../starter/retire-time/) (it creates the same tables, with made-up users), and run these in its SQL Editor.
 
 **Steps:**
 

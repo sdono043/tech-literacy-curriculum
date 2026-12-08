@@ -137,6 +137,8 @@ The key: set `background` on the `body` to the solid icon background color, not 
 
 ## Lab 1: Add a Manifest and Register a Service Worker
 
+> **Reference files:** the [Retire Time starter kit](../starter/retire-time/)'s `app/` folder has a finished `manifest.json`, `admin-manifest.json`, `sw.js` and solid-background icons. Write your own first, then compare.
+
 **Goal:** Make a web page installable on Android/Chrome.
 
 **Steps:**

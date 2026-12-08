@@ -1,0 +1,9 @@
+# retire-time starter kit · Supabase CLI settings for the two Edge Functions.
+# Both check callers themselves, so Supabase's built-in sign-in check is turned off.
+# (If you deploy from the dashboard instead, turn off "Enforce JWT verification".)
+
+[functions.hello]
+verify_jwt = false
+
+[functions.price-alerts]
+verify_jwt = false

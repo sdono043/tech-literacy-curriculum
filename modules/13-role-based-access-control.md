@@ -132,6 +132,8 @@ This is a non-destructive change — existing rows with valid old values (`'advi
 
 **Goal:** Add a `role` column to an existing `profiles` table with a CHECK constraint, then promote a user to admin.
 
+> **Using the [Retire Time starter kit](../starter/retire-time/)?** Its `profiles` table already has a `role` column, with the original two-role rule (`advisor`, `client`). Do step 3 of the kit instead: watch promoting yourself fail, run the migration, then try again. Then do Labs 2 and 3 with the kit's `admin_get_user_count()` and `admin.html`.
+
 **Steps:**
 
 1. In the Supabase SQL Editor, inspect your existing `profiles` table structure. Note any existing constraints.

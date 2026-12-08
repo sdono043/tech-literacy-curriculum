@@ -63,6 +63,7 @@ domains:
         labs: 2
         needs:
           - "Your GitHub account and practice repository from Module 0"
+          - "This curriculum's public repository, for reading real pull requests"
         cost: "Free"
       - num: "04"
         file: modules/04-frontend-fundamentals.md
@@ -90,7 +91,7 @@ domains:
         level: Beginner
         labs: 3
         needs:
-          - "A free Supabase account (for the SQL editor)"
+          - "Nothing to start — the SQL playground runs in your browser. A free Supabase account for the real-database lab"
         cost: "Free"
       - num: "06"
         file: modules/06-supabase-deep-dive.md
@@ -101,6 +102,7 @@ domains:
         labs: 3
         needs:
           - "A free Supabase project"
+          - "The Retire Time starter kit (free download; sets up a Supabase project)"
         cost: "Free tier"
       - num: "07"
         file: modules/07-authentication-how-signin-works.md
@@ -112,6 +114,7 @@ domains:
         needs:
           - "Chrome or Edge (for DevTools)"
           - "A free Supabase project with sign-in turned on"
+          - "The Retire Time starter kit (free download; sets up a Supabase project)"
         cost: "Free tier"
       - num: "08"
         file: modules/08-serverless-edge-functions.md
@@ -123,6 +126,7 @@ domains:
         needs:
           - "A free Supabase project"
           - "The Supabase command-line tool"
+          - "The Retire Time starter kit (free download; sets up a Supabase project)"
         cost: "Free tier"
       - num: "DD"
         file: modules/firestore-vs-supabase-comparison.md
@@ -163,6 +167,7 @@ domains:
         needs:
           - "A free Supabase project"
           - "A browser that allows notifications"
+          - "The Retire Time starter kit (free download; sets up a Supabase project)"
         cost: "Free tier"
       - num: "11"
         file: modules/11-scheduled-jobs-automation.md
@@ -173,6 +178,7 @@ domains:
         labs: 3
         needs:
           - "A free Supabase project"
+          - "The Retire Time starter kit (free download; sets up a Supabase project)"
         cost: "Free tier"
       - num: "12"
         file: modules/12-data-privacy-sensitive-data.md
@@ -183,6 +189,7 @@ domains:
         labs: 3
         needs:
           - "A free Supabase project"
+          - "The Retire Time starter kit (free download; sets up a Supabase project)"
         cost: "Free tier"
 
   - id: 4
@@ -200,6 +207,7 @@ domains:
         labs: 3
         needs:
           - "A free Supabase project with sign-in turned on"
+          - "The Retire Time starter kit (free download; sets up a Supabase project)"
         cost: "Free tier"
       - num: "14"
         file: modules/14-analytics-understanding-your-users.md
@@ -210,6 +218,7 @@ domains:
         labs: 3
         needs:
           - "A free Supabase project with some sample data"
+          - "The Retire Time starter kit (free download; sets up a Supabase project)"
         cost: "Free tier"
       - num: "15"
         file: modules/15-financial-app-domain-concepts.md

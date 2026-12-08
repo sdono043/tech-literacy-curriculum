@@ -129,7 +129,7 @@ Before storing any new field in the database, ask:
 
 **Steps:**
 
-1. List all tables and columns in your Supabase schema (Database → Table Editor, or query `information_schema.columns`).
+1. List all tables and columns in your Supabase schema (the [Retire Time starter kit](../starter/retire-time/)'s schema works if you don't have your own) (Database → Table Editor, or query `information_schema.columns`).
 2. For each column, classify it: (a) essential to a current feature, (b) might be useful someday, (c) collected but never used, (d) sensitive (PII, financial, health).
 3. For every column in categories (b), (c), or (d): apply the five-question checklist above.
 4. Document which fields you would remove or restrict if starting the schema over today.

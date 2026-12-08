@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retire Time (starter)</title>
+  <meta name="theme-color" content="#0f7a55">
+  <!-- Module 9: the manifest makes the app installable; iPhones use apple-touch-icon instead. -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="shared.css">
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">Retire <span>Time</span> <small class="muted">starter</small></h1>
+    <nav><a href="admin.html">Admin</a> · <button class="btn btn-ghost" type="button" id="sign-out" hidden>Sign out</button></nav>
+  </header>
+
+  <main class="wrap" id="main">
+    <section id="auth-screen" class="card" aria-labelledby="auth-h">
+      <h2 id="auth-h">Sign in</h2>
+      <form class="inline" id="sign-in-form">
+        <label class="field">Email <input type="email" required autocomplete="email"></label>
+        <button class="btn" type="submit">Email me a sign-in link</button>
+        <button class="btn btn-ghost" type="button" id="google">Sign in with Google</button>
+      </form>
+      <p id="auth-out" role="status"></p>
+    </section>
+
+    <div id="app-screen" hidden>
+      <div class="stats">
+        <div class="admin-stat"><div class="value" id="stat-positions">–</div><div class="label">Open positions</div></div>
+        <div class="admin-stat"><div class="value" id="stat-invested">–</div><div class="label">Total invested (cost)</div></div>
+        <div class="admin-stat"><div class="value" id="stat-alerts">–</div><div class="label">Active price alerts</div></div>
+      </div>
+
+      <section class="card" aria-labelledby="pos-h">
+        <h2 id="pos-h">Your positions</h2>
+        <p class="muted">Read straight from the database. Row Level Security makes sure you only ever get your own rows (Module 6).</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways on small screens"><table>
+          <thead><tr><th scope="col">Ticker</th><th scope="col" class="num">Shares</th><th scope="col" class="num">Avg cost</th><th scope="col" class="num">Invested</th></tr></thead>
+          <tbody id="positions"></tbody>
+        </table></div>
+        <form class="inline" id="add-position" style="margin-top:12px">
+          <label class="field">Ticker <input name="ticker" required maxlength="6" placeholder="AAPL" autocapitalize="characters"></label>
+          <label class="field">Shares <input name="shares" required inputmode="decimal"></label>
+          <label class="field">Avg cost ($) <input name="avg_cost" required inputmode="decimal"></label>
+          <button class="btn" type="submit">Add position</button>
+        </form>
+        <p id="pos-out" role="status"></p>
+      </section>
+
+      <section class="card" aria-labelledby="alert-h">
+        <h2 id="alert-h">Price alerts</h2>
+        <p class="muted">These go through the price-alerts Edge Function (Modules 8 and 10). Prices in the starter kit are simulated.</p>
+        <ul id="alerts"></ul>
+        <form class="inline" id="add-alert">
+          <label class="field">Ticker <input name="ticker" required maxlength="6" placeholder="AAPL"></label>
+          <label class="field">When the price goes
+            <select name="direction"><option value="above">above</option><option value="below">below</option></select></label>
+          <label class="field">Target ($) <input name="target_price" required inputmode="decimal"></label>
+          <button class="btn" type="submit">Add alert</button>
+        </form>
+        <p><button class="btn btn-ghost" type="button" id="enable-push">Turn on notifications on this device</button></p>
+        <p id="alert-out" role="status"></p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+  (async function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var main = $('main');
+    if (!RT.configured) { RT.setupNotice(main); return; }
+    RT.wireSignIn($('sign-in-form'), $('google'), $('auth-out'));
+    $('sign-out').addEventListener('click', async function () { await sb.auth.signOut(); location.reload(); });
+
+    // Module 7: initAuth. Authentication = do we have a session? (who you are)
+    async function initAuth() {
+      var session = (await sb.auth.getSession()).data.session;
+      if (!session) { RT.show($('auth-screen')); $('app-screen').hidden = true; return; }
+      RT.hide($('auth-screen')); $('app-screen').hidden = false; $('sign-out').hidden = false;
+      await Promise.all([loadPositions(), loadAlerts()]);
+    }
+    sb.auth.onAuthStateChange(function (event) { if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') initAuth(); });
+
+    async function loadPositions() {
+      var res = await sb.from('positions').select('ticker, shares, avg_cost').order('ticker');
+      var tb = $('positions'); tb.textContent = '';
+      if (res.error) { RT.text($('pos-out'), res.error.message).className = 'error'; return; }
+      var total = 0, open = 0;
+      res.data.forEach(function (p) {
+        var tr = document.createElement('tr'), inv = p.shares * p.avg_cost;
+        total += inv; if (p.shares > 0) open++;
+        tr.appendChild(RT.el('td', p.ticker));
+        tr.appendChild(RT.el('td', p.shares, 'num'));
+        tr.appendChild(RT.el('td', RT.money(p.avg_cost), 'num'));
+        tr.appendChild(RT.el('td', RT.money(inv), 'num'));
+        tb.appendChild(tr);
+      });
+      if (!res.data.length) { var tr = document.createElement('tr'), td = RT.el('td', 'No positions yet. Add one below.', 'muted'); td.colSpan = 4; tr.appendChild(td); tb.appendChild(tr); }
+      RT.text($('stat-positions'), open); RT.text($('stat-invested'), RT.money(total));
+    }
+
+    $('add-position').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var f = e.target, user = (await sb.auth.getUser()).data.user;
+      var res = await sb.from('positions').insert({
+        user_id: user.id,                                   // RLS checks this matches you (Module 6)
+        ticker: f.ticker.value.trim().toUpperCase(), shares: Number(f.shares.value), avg_cost: Number(f.avg_cost.value)
+      });
+      var out = $('pos-out');
+      if (res.error) { RT.text(out, res.error.message); out.className = 'error'; return; }
+      f.reset(); RT.text(out, 'Added.'); out.className = 'ok'; loadPositions();
+    });
+
+    async function loadAlerts() {
+      var ul = $('alerts'); ul.textContent = '';
+      try {
+        var alerts = (await RT.fn('get_alerts')).alerts;
+        alerts.forEach(function (a) {
+          var li = RT.el('li', a.ticker + ' ' + a.direction + ' ' + RT.money(a.target_price) + (a.last_triggered_at ? ' (last triggered ' + new Date(a.last_triggered_at).toLocaleString() + ')' : '') + ' ');
+          var del = RT.el('button', 'Delete', 'btn btn-ghost');
+          del.type = 'button';
+          del.addEventListener('click', async function () { await RT.fn('delete_alert', { id: a.id }); loadAlerts(); });
+          li.appendChild(del); ul.appendChild(li);
+        });
+        RT.text($('stat-alerts'), alerts.filter(function (a) { return a.active; }).length);
+        if (!alerts.length) ul.appendChild(RT.el('li', 'No alerts yet.', 'muted'));
+      } catch (err) {
+        ul.appendChild(RT.el('li', 'Couldn\'t reach the price-alerts function: ' + err.message + ' (Have you deployed it yet? Module 8.)', 'muted'));
+        RT.text($('stat-alerts'), '–');
+      }
+    }
+
+    $('add-alert').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var f = e.target, out = $('alert-out');
+      try {
+        await RT.fn('set_alert', { ticker: f.ticker.value, direction: f.direction.value, target_price: Number(f.target_price.value) });
+        f.reset(); RT.text(out, 'Alert added.'); out.className = 'ok'; loadAlerts();
+      } catch (err) { RT.text(out, err.message); out.className = 'error'; }
+    });
+
+    // Module 10: ask permission, subscribe with the PUBLIC VAPID key, send the subscription to the server.
+    $('enable-push').addEventListener('click', async function () {
+      var out = $('alert-out');
+      try {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) throw new Error('This browser can\'t do push notifications. (On iPhone, add the app to your Home Screen first.)');
+        if (!RT.config.vapidPublicKey) throw new Error('Add your VAPID public key to config.js first.');
+        if (await Notification.requestPermission() !== 'granted') throw new Error('Notifications were not allowed.');
+        var reg = await navigator.serviceWorker.ready;
+        var sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToBytes(RT.config.vapidPublicKey) });
+        await RT.fn('subscribe', { subscription: sub.toJSON() });
+        RT.text(out, 'Notifications are on for this device.'); out.className = 'ok';
+      } catch (err) { RT.text(out, err.message); out.className = 'error'; }
+    });
+    function urlB64ToBytes(s) {
+      var pad = '='.repeat((4 - s.length % 4) % 4), raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+      return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); });
+    }
+
+    initAuth();
+  })();
+  </script>
+</body>
+</html>
