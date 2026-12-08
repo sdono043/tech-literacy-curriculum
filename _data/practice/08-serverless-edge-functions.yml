@@ -1,0 +1,75 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "\"Serverless\""
+  type: choice
+  q: "Which statement about \"serverless\" is true?"
+  options:
+    - { t: "There are no servers involved", why: "There are always servers. The difference is who manages them." }
+    - "There are still servers — you just don't manage them, and you trade that for cold starts and no saved memory between requests"
+    - { t: "Serverless functions keep variables in memory between requests", why: "Each request may start fresh. Anything you need later has to be stored somewhere, like the database." }
+    - { t: "Serverless means it runs in the visitor's browser", why: "It runs on the platform's servers — which is exactly why it can hold secrets." }
+  answer: 1
+  explain: "You write a function; the platform runs it when a request arrives. Great for occasional work like a 15-minute price check, without paying for a server 24/7."
+
+- after: "When You Need a Backend"
+  type: sort
+  q: "Fine in the browser, or does it need a backend function?"
+  buckets: ["Fine in the browser", "Needs a backend function"]
+  items:
+    - { t: "Formatting a date for display", b: 0 }
+    - { t: "Opening and closing a menu", b: 0 }
+    - { t: "Signing push notifications with the VAPID **private** key", b: 1 }
+    - { t: "Writing to the database with the service-role key", b: 1 }
+    - { t: "Calling a price API that needs your secret API key", b: 1 }
+  explain: "Anything involving a secret or power that bypasses RLS belongs on the server. If it's in the browser, every visitor can copy it."
+
+- after: "The Deno Runtime"
+  type: choice
+  q: "Inside `serve(async (req) => { … })`, what must the handler give back?"
+  options:
+    - { t: "Nothing; the platform figures it out", why: "The contract is explicit: a request in, a response out." }
+    - "A `Response` object"
+    - { t: "A printed `console.log`", why: "Logs go to the function's logs, not back to the caller." }
+    - { t: "An HTML page file", why: "It can return HTML inside a `Response`, but the `Response` is what's required." }
+  answer: 1
+  explain: "`serve()` hands you every HTTP request as a `Request` and expects a `Response` back. That's the entire contract."
+
+- after: "Authenticating Two Types"
+  type: sort
+  q: "The price-alerts function has two kinds of callers. How does each one prove who it is?"
+  buckets: ["User JWT in the Authorization header", "Shared secret in the x-cron-secret header"]
+  items:
+    - { t: "A user setting a new price alert from the website", b: 0 }
+    - { t: "A user deleting one of their alerts", b: 0 }
+    - { t: "The pg_cron job running `check_prices` every 15 minutes", b: 1 }
+  explain: "People sign in, so they have a JWT. A scheduled job isn't a person and has no JWT, so it proves itself with a secret only it and the function know."
+
+- after: "CORS"
+  type: choice
+  q: "Your function works perfectly from `curl`, but the same call from your website fails. What's the most likely cause?"
+  options:
+    - { t: "The function is down", why: "It works from curl, so it's up." }
+    - "It doesn't answer the browser's preflight `OPTIONS` request with CORS headers"
+    - { t: "Browsers can't call Edge Functions", why: "They can — as long as the function answers the preflight." }
+    - { t: "The website needs the service-role key", why: "Never put that key in a website. This is a CORS problem." }
+  answer: 1
+  explain: "Before a cross-origin request, the browser asks \"am I allowed?\" with `OPTIONS`. curl never asks, so it never notices the missing answer."
+
+- after: "Lab 1"
+  type: text
+  q: "What HTTP method does the browser use for its CORS preflight request?"
+  accept: ['options']
+  answer: "OPTIONS"
+  near:
+    - { re: '^(get|post)$', msg: "That's the real request. The preflight comes before it, with a different method." }
+    - { re: 'pre', msg: "\"Preflight\" is what it's called, not its method. Look at the `if (req.method === …)` line." }
+  explain: "`OPTIONS`. That's why every browser-facing function starts with `if (req.method === 'OPTIONS')` and returns the CORS headers."
+
+- after: "Lab 2"
+  type: choice
+  q: "You type `Deno.env.get('MY_SECRET')` into your browser's DevTools Console. What do you get?"
+  options:
+    - { t: "The secret's value, `hello-world`", why: "Secrets live on the function's server. The browser never receives them." }
+    - "Nothing useful — the browser has no access to the function's secrets"
+    - { t: "The secret's length, 11", why: "That's what the *function* returned over the network — the browser can't read the secret itself." }
+  answer: 1
+  explain: "The secret is injected into the function at runtime, on Supabase's servers. The browser only sees what the function chooses to send back."

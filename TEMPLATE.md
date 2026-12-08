@@ -81,3 +81,26 @@ own project where possible.>
 
 - <ideas for extending this module later>
 - Source session used for this draft: <the real project(s) / moment(s) this was written from>
+
+---
+
+### Adding interactive practice checks (site only)
+
+Each module can have clickable checks that tell the learner right or wrong on the spot. They live
+outside the Markdown, in `_data/practice/<module-file-name>.yml` (for example
+`_data/practice/05-databases-sql-fundamentals.yml`), so the module still reads cleanly on GitHub.
+Each check appears at the end of the section named in `after:`.
+
+| `type` | What the learner does | Key fields |
+|---|---|---|
+| `choice` | Picks one answer | `options`, `answer` (0-based index) |
+| `multi` | Selects all that apply | `options`, `answer` (list of indexes) |
+| `text` | Types an answer (a command, a value) | `accept` (regexes), `answer`, `near` (hints for common mistakes) |
+| `order` | Puts steps in order | `steps` (written in the correct order; the site shuffles them) |
+| `sort` | Puts each item in a group | `buckets`, `items` (`t` text, `b` bucket index) |
+| `find` | Goes and finds a real value in DevTools, GitHub, or a live site | `steps`, `link`, `accept`, `answer`, `how` |
+
+An option can be `{ t: "text", why: "shown when someone picks it" }`, so wrong answers teach.
+Every check can have `hint` and `explain`. Only use `find` with values that never change: values
+planted on the [DevTools practice range](labs/devtools.html) (`labs/devtools.html`,
+`assets/js/range.js`, `assets/labs/`), or stable public facts.

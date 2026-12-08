@@ -1,0 +1,169 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Lab 1"
+  type: sort
+  q: "You're reading the waterfall. Which status code would you expect for each request?"
+  buckets: ["200", "304", "404"]
+  items:
+    - { t: "The page itself loaded normally from the server", b: 0 }
+    - { t: "The browser's saved copy of the logo is still good, so the server says \"use what you have\"", b: 1 }
+    - { t: "The page asks for `team-photo.jpg`, but that file doesn't exist on the server", b: 2 }
+    - { t: "A stylesheet downloaded fresh, with its contents in the response", b: 0 }
+  explain: "200 = here it is. 304 = not modified, use your cache. 404 = not found, usually a broken reference. Even a 304 or 404 costs a round trip to the server."
+
+- after: "Lab 2"
+  type: order
+  q: "Put the certificate chain in order, from the one your browser already trusts down to the site's own certificate."
+  steps:
+    - "Root certificate authority (built into your browser or OS)"
+    - "Intermediate certificate authority"
+    - "Leaf certificate for the website you're visiting"
+  explain: "Your browser trusts a small set of roots. Each root vouches for intermediates, and an intermediate signs the site's leaf certificate. If any link is missing, expired or self-signed, the browser warns you."
+
+- after: "Lab 3"
+  type: sort
+  q: "What does each request method usually tell you about intent?"
+  buckets: ["Reading data", "Changing data"]
+  items:
+    - { t: "`GET` — load search results", b: 0 }
+    - { t: "`POST` — submit a new form entry", b: 1 }
+    - { t: "`PUT` — save edits to your profile", b: 1 }
+    - { t: "`DELETE` — remove a saved item", b: 1 }
+  explain: "`GET` reads. `POST`, `PUT` and `DELETE` create, update and remove. When you audit an app, the writes are where you look hardest."
+
+- after: "What JSON is"
+  type: choice
+  q: "In this JSON, what kind of thing is `events`?"
+  code: |
+    {
+      "events": [
+        { "name": "Duke at Florida", "date": "2026-12-01" },
+        { "name": "UNC at Syracuse", "date": "2026-12-01" }
+      ]
+    }
+  options:
+    - { t: "An object", why: "Objects use curly braces `{ }`. Look at the bracket right after `\"events\":`." }
+    - "An array (an ordered list) of game objects"
+    - { t: "A string", why: "Strings are in quotes, like `\"Duke at Florida\"`. `events` holds something bigger." }
+    - { t: "A number", why: "There's no number here — `events` opens with a square bracket." }
+  answer: 1
+  explain: "Square brackets `[ ]` mean an array — an ordered list. Each item in it is an object in curly braces, with named values like `name` and `date`."
+
+- after: "Read the address"
+  type: text
+  q: "You want the scoreboard for **April 25, 2026**. What goes after `dates=` in the address?"
+  accept: ['20260425']
+  answer: "20260425"
+  near:
+    - { re: '-|/', msg: "No dashes or slashes — the format is YYYYMMDD, all digits." }
+    - { re: '^0425', msg: "The year comes first: YYYYMMDD." }
+    - { re: '^dates', msg: "Just the value after `dates=`." }
+  hint: "Look at the example: `dates=20261201` is December 1, 2026."
+  explain: "`dates=20260425`. Everything after the `?` is the query string — options in `name=value` pairs joined by `&`. Once you see the pattern, you can predict other addresses."
+
+- after: "Judge the feed"
+  type: choice
+  q: "You found ESPN's hidden scoreboard feed and want to build an app on it. Which statement is true?"
+  options:
+    - { t: "It's an official API, so it will keep working", why: "It's undocumented — there's no sign-up, no documentation and no terms promising it will last." }
+    - "Nobody promised it will keep working, so build a fallback and use an official source if one exists"
+    - { t: "It's illegal to open it in a browser tab", why: "Your browser already loads it every time you view the page. The question is whether you can *rely* on it." }
+    - { t: "If it returns 200, the data is complete", why: "The source session found it returns featured games by default and empty details out of season — test the edges." }
+  answer: 1
+  explain: "An official API is a promise; a hidden feed is a convenience. Hobby apps use them responsibly: keep requests light, plan for it to break, and have a fallback."
+
+- after: "Lab 5"
+  type: multi
+  q: "Your app shows a banner only when there's a power outage. Right now it shows **no banner**. Which of these could be the cause?"
+  options:
+    - "The request returned 200 with no outages in the data — working correctly"
+    - "The request errored"
+    - "The request timed out"
+    - "The request never fired at all"
+    - { t: "The request returned 200 listing an active outage in your area", why: "If the data showed an outage and the app works, you'd see a banner." }
+  answer: [0, 1, 2, 3]
+  explain: "Four very different situations, one identical screen. That's why you check the Network tab *and* compare against ground truth (the utility's own outage map) before calling it correct."
+
+- after: "Lab 6"
+  type: choice
+  q: "On your deployed site, you open DevTools and find a request header `x-api-key: sk-live-...`. What does that mean?"
+  options:
+    - { t: "Nothing — headers are private", why: "Anyone can open DevTools on your site and read every header your page sends." }
+    - "Your secret key is exposed to every visitor; move that call to your backend"
+    - { t: "It's fine as long as the site uses HTTPS", why: "HTTPS protects the trip across the network, not what the visitor's own browser can see." }
+    - { t: "You should hide it by renaming the header", why: "Renaming doesn't hide anything. The fix is to keep the key on the server." }
+  answer: 1
+  explain: "If the browser sends it, the visitor can read it. The secure pattern is: the browser calls *your* backend, and only the backend (a serverless function or worker) holds the key."
+
+- after: "Lab 1"
+  type: find
+  q: "On the practice range, the unit patch image is broken. What **status code** does the request for `unit-patch.png` get?"
+  steps:
+    - "Open the practice range (button below) and press F12, then click **Network**"
+    - "Reload the page so the Network tab records everything"
+    - "Type `unit-patch` in the filter box"
+    - "Read the **Status** column for that row"
+  link: { href: "/labs/devtools.html#supply-depot", text: "Open the practice range" }
+  accept: ['404( not found)?']
+  answer: "404"
+  placeholder: "A three-digit status code"
+  near:
+    - { re: '^200$', msg: "200 would mean it loaded. Make sure you're on the `unit-patch.png` row." }
+    - { re: '^304$', msg: "That's a cached response. Look at the `unit-patch.png` row specifically." }
+  how: "Filter the Network tab for `unit-patch`; the Status column shows 404 (Not Found), and the row is usually red."
+  explain: "404: the page refers to a file that doesn't exist. On a real site, that's a sign of a broken link or a file that was moved or deleted."
+
+- after: "Lab 2"
+  type: find
+  q: "Go to **google.com** and check its certificate. Which organization issued it? (The certificate authority, not Google itself.)"
+  steps:
+    - "Open google.com"
+    - "Click the icon to the left of the address (the tune icon or padlock), then **Connection is secure** → **Certificate is valid**"
+    - "On the **General** tab, find **Issued By** → **Organization (O)**"
+  link: { href: "https://www.google.com", text: "Open google.com" }
+  accept: ['google trust services( llc)?', 'gts']
+  answer: "Google Trust Services"
+  mono: false
+  placeholder: "The issuing organization"
+  near:
+    - { re: '^(\*\.)?google\.com$|^www\.google\.com$', msg: "That's who the certificate was issued **to**. Look at **Issued By**." }
+    - { re: '^google( llc| inc)?$', msg: "Close — the issuer is Google's separate certificate authority. Check the full organization name under **Issued By**." }
+    - { re: '^w[re]\d$', msg: "That's the intermediate certificate's name (Common Name). What **organization** runs it?" }
+  how: "Issued By shows a Common Name like WR2 and Organization **Google Trust Services**. Google runs its own certificate authority."
+  explain: "Google Trust Services. Most sites (including this one) use a separate CA like Let's Encrypt. Google is big enough to run its own, and browsers trust it through the same root → intermediate → leaf chain."
+
+- after: "Lab 3"
+  type: find
+  q: "On the practice range, click **Request the briefing**. The page doesn't show the briefing, but the response does. What's the **codeword for mission 2**?"
+  steps:
+    - "Open the practice range and press F12 → **Network** → **Fetch/XHR**"
+    - "Click **Request the briefing** on the page"
+    - "Click the new `briefing.json?…` row, then the **Preview** tab"
+    - "Expand `briefing` → `missions` → the item with `id: 2`"
+  link: { href: "/labs/devtools.html#radio-room", text: "Open the practice range" }
+  accept: ['"?beacon"?']
+  answer: "BEACON"
+  placeholder: "The codeword"
+  near:
+    - { re: 'anvil', msg: "That's mission 1. Arrays start counting at 0 — look for the item whose `id` is 2." }
+    - { re: 'citadel', msg: "That's mission 3. Look for the item whose `id` is 2." }
+    - { re: 'recon', msg: "That's the `unit`. Keep going down into `missions`." }
+  how: "In the Preview tab: `briefing` → `missions` → `1` (the second item, since counting starts at 0) → `codeword: \"BEACON\"`."
+  explain: "BEACON. You just read JSON the way an app does: an object holding an array of objects. Note the array index `1` holds mission `id: 2` — code counts from 0."
+
+- after: "Lab 6"
+  type: find
+  q: "On the practice range, click **Generate my plan**, then audit the request like Lab 6. What's the **name** of the request header that carries a key?"
+  steps:
+    - "Open the practice range, press F12 → **Network** → **Fetch/XHR**"
+    - "Click **Generate my plan**"
+    - "Click the `plan.json` row → **Headers** → scroll to **Request Headers**"
+    - "Find the header that looks like it carries a secret"
+  link: { href: "/labs/devtools.html#plan-generator", text: "Open the practice range" }
+  accept: ['x-api-key:?']
+  answer: "x-api-key"
+  placeholder: "The header's name"
+  near:
+    - { re: 'range-demo-key', msg: "That's the header's **value**. What's its name, on the left?" }
+    - { re: 'authorization', msg: "Good instinct — that's the other common one. This page uses a different header." }
+  how: "Under Request Headers there's `x-api-key: range-demo-key-NOT-A-REAL-KEY`."
+  explain: "`x-api-key`. On a real app this is a genuine finding: anyone who opens DevTools can copy the key. The fix is to move the call to a backend function that holds the key."

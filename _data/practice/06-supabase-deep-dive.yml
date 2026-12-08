@@ -1,0 +1,101 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "What Supabase Provides"
+  type: sort
+  q: "Which of Supabase's four layers handles each job?"
+  buckets: ["PostgreSQL database", "Auto-generated REST API", "Authentication", "Edge Functions"]
+  items:
+    - { t: "Runs SQL with JOINs, indexes and transactions", b: 0 }
+    - { t: "Turns `sb.from('positions').select('*')` into an HTTP request", b: 1 }
+    - { t: "\"Sign in with Google\" and magic links", b: 2 }
+    - { t: "Deno code that checks prices and sends push notifications", b: 3 }
+  explain: "Database at the core, an API generated from your tables, sign-in that plugs into the database's security rules, and server code for everything else."
+
+- after: "Row Level Security"
+  type: text
+  q: "Finish this policy so users can only see their own positions: `CREATE POLICY \"Users can view own positions\" ON positions FOR SELECT USING (______);`"
+  accept: ['auth\.uid\(\) ?= ?user_id', 'user_id ?= ?auth\.uid\(\)']
+  answer: "auth.uid() = user_id"
+  near:
+    - { re: '^user_id$', msg: "Compare `user_id` to something — who is asking?" }
+    - { re: 'auth\.uid(?!\()', msg: "`auth.uid` is a function. Don't forget the `()`." }
+    - { re: '==', msg: "SQL uses a single `=` for comparison." }
+  hint: "Compare the row's owner with the signed-in user's ID."
+  explain: "`auth.uid()` returns the signed-in user's ID. Postgres checks this on every row, for every query — from the app, the API, anywhere."
+
+- after: "Row Level Security"
+  type: choice
+  q: "Which clause stops a user from **inserting** a position with someone else's `user_id`?"
+  options:
+    - { t: "`USING`", why: "`USING` filters which existing rows a query can see. New rows are checked by the other clause." }
+    - "`WITH CHECK`"
+    - { t: "`ORDER BY`", why: "That sorts results; it doesn't control access." }
+    - { t: "`ENABLE ROW LEVEL SECURITY` on its own", why: "That turns RLS on (and blocks everything) but doesn't say what's allowed." }
+  answer: 1
+  explain: "`USING` decides which rows you can read (and update or delete). `WITH CHECK` validates the rows you try to write."
+
+- after: "SECURITY DEFINER"
+  type: choice
+  q: "`admin_get_users()` is a `SECURITY DEFINER` function, so it runs with its owner's power and skips RLS. What must it do **first**?"
+  options:
+    - { t: "Return all the users as fast as possible", why: "Without a check first, any signed-in user could call it and get everyone's data." }
+    - "Check that the caller's profile has `role = 'admin'`, and raise an error if not"
+    - { t: "Nothing — SECURITY DEFINER handles access automatically", why: "It does the opposite: it *removes* RLS protection, so the function must do its own check." }
+    - { t: "Check the browser's JavaScript for an admin flag", why: "The browser can be edited by the user. The check has to happen in the database." }
+  answer: 1
+  explain: "Power plus a gate: the function can read across all rows, but only after it confirms `auth.uid()` belongs to an admin."
+
+- after: "Migrations"
+  type: choice
+  q: "Making a user an admin fails with a `profiles_role_check` constraint violation. What's the right fix?"
+  options:
+    - { t: "Edit the constraint by hand in the production dashboard", why: "It would work once, but nobody could reproduce or review the change later." }
+    - "Write a migration that drops the constraint and re-adds it with `'admin'` allowed, then apply it"
+    - { t: "Remove the constraint for good", why: "The constraint protects you from typos like `'admn'`. Keep it — just update it." }
+    - { t: "Store the role in the browser instead", why: "Roles must live on the server, where users can't change them." }
+  answer: 1
+  explain: "A migration is a recorded, ordered SQL change. Every environment gets the same schema, and anyone can see what changed and why."
+
+- after: "pg_cron"
+  type: text
+  q: "Type the cron schedule for **every 15 minutes, all day, every day**."
+  accept: ['\*/15 \* \* \* \*']
+  answer: "*/15 * * * *"
+  near:
+    - { re: '9-16', msg: "That limits it to market hours. This one runs all day." }
+    - { re: '1-5', msg: "That limits it to weekdays. This one runs every day." }
+    - { re: '^15 ', msg: "`15` alone means \"at minute 15\" — once an hour. Use `*/15` for every 15 minutes." }
+    - { re: '^(\S+ ){0,3}\S+$', msg: "Cron needs five fields: minute, hour, day of month, month, day of week." }
+  hint: "Five fields. Only the first one isn't `*`."
+  explain: "`*/15 * * * *` — every 15th minute of every hour, every day. The retire-time job adds `9-16` and `1-5` to limit it to weekday market hours."
+
+- after: "Supabase Secrets"
+  type: text
+  q: "Inside an Edge Function, write the code that reads the secret named `CRON_SECRET`."
+  accept: ['Deno\.env\.get\(["\x27]CRON_SECRET["\x27]\)']
+  answer: "Deno.env.get('CRON_SECRET')"
+  near:
+    - { re: 'process\.env', msg: "That's how Node.js does it. Edge Functions run on Deno." }
+    - { re: 'cron_secret', msg: "Close — check the exact capitalization of the name." }
+  hint: "Deno's environment, `.get`, and the name in quotes."
+  explain: "`Deno.env.get('CRON_SECRET')`. The code holds only the name; the value lives encrypted in Supabase and never goes into your repository."
+
+- after: "Lab 1"
+  type: choice
+  q: "You enable RLS on a new table but don't write any policies yet. What can signed-in users do with it?"
+  options:
+    - { t: "Everything — no policies means no limits", why: "It's the reverse: RLS is deny-by-default." }
+    - "Nothing — with RLS on and no policies, all access is denied"
+    - { t: "Read only", why: "Reading also needs a policy." }
+    - { t: "Only see their own rows", why: "That's what a policy with `auth.uid() = user_id` gives you. Without one, they get nothing." }
+  answer: 1
+  explain: "Deny by default is the safe failure: forgetting a policy blocks access instead of exposing everyone's data."
+
+- after: "Lab 2"
+  type: choice
+  q: "Which Supabase key is safe to use in your website's JavaScript?"
+  options:
+    - "The `anon` key — RLS decides what it can reach"
+    - { t: "The `service_role` key", why: "That key bypasses RLS completely. Anyone who opens DevTools could read or delete everything." }
+    - { t: "Both, as long as the repository is private", why: "Your *site* isn't private — every visitor's browser downloads its JavaScript." }
+  answer: 0
+  explain: "The `anon` key is designed to be public; your RLS policies are the real protection. The `service_role` key stays server-side, in Supabase Secrets."

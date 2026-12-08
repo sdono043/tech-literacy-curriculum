@@ -1,0 +1,85 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "The Metrics Funnel"
+  type: order
+  q: "Put a user's lifecycle in order."
+  steps:
+    - "**Acquisition** — they signed up"
+    - "**Activation** — they added their first position or plan"
+    - "**Retention** — they keep coming back weeks later"
+    - "**Engagement** — they actively use features"
+  explain: "Signups are the easiest number to measure and the least meaningful alone. Growth that ignores activation and retention is filling a leaky bucket."
+
+- after: "Feature Adoption"
+  type: text
+  q: "50 users have set a price alert. You have 5,000 users in total. What's the feature's adoption rate, as a percentage?"
+  accept: ['1(\.0+)? ?%?']
+  answer: "1%"
+  near:
+    - { re: '^50', msg: "50 is the raw count. Adoption is that count divided by *all* users." }
+    - { re: '^0?\.01$', msg: "That's the fraction — as a percentage, multiply by 100." }
+    - { re: '^10', msg: "Check the math: 50 ÷ 5,000." }
+  hint: "Users who used it ÷ total users × 100."
+  explain: "50 ÷ 5,000 = 1%. The same 50 users out of 60 total would be 83% — which is why the rate tells you more than the count."
+
+- after: "Ghost Users"
+  type: sort
+  q: "Ghost, dormant, or active?"
+  buckets: ["Ghost", "Dormant", "Active"]
+  items:
+    - { t: "Signed up two months ago; 0 positions, 0 plans", b: 0 }
+    - { t: "Confirmed their email last week, then did nothing else", b: 0 }
+    - { t: "Built a 12-stock portfolio, last signed in 120 days ago", b: 1 }
+    - { t: "Signed in yesterday and updated their retirement plan", b: 2 }
+  explain: "Ghosts never found value (an activation problem). Dormant users found it and drifted away (a retention problem). Different problems, different fixes."
+
+- after: "Ghost Users"
+  type: choice
+  q: "Your dashboard shows 👻 180 ghost users. What's the most direct fix to try?"
+  options:
+    - { t: "A \"we miss you\" re-engagement email", why: "That suits dormant users, who already found value once. Ghosts never did." }
+    - "Make the first step — adding a first position or plan — easier and clearer"
+    - { t: "Spend more on ads to get signups", why: "That adds more people to the same leaky step." }
+    - { t: "Delete their accounts", why: "They're recoverable — that's what makes this metric useful." }
+  answer: 1
+  explain: "Ghosts point at a specific, fixable failure: activation. Smooth the onboarding and measure whether the ghost count drops."
+
+- after: "Top Content"
+  type: choice
+  q: "Why does the top-tickers query rank by `COUNT(DISTINCT user_id)` instead of total dollars held?"
+  options:
+    - "It shows how many people care about a stock, so one big account can't dominate the list"
+    - { t: "Dollar amounts can't be added up in SQL", why: "They can — the query also returns `SUM(value_usd)`. Ranking by holders is a choice." }
+    - { t: "`DISTINCT` makes the query faster", why: "It's about meaning, not speed." }
+  answer: 0
+  explain: "A ticker held by 15 users is different information from one held by 2 users with huge positions. Ranking by breadth shows what your users broadly care about."
+
+- after: "Returning JSONB"
+  type: choice
+  q: "Why does the dashboard call one `admin_get_analytics()` function instead of running four separate queries?"
+  options:
+    - { t: "Supabase only allows one query per page", why: "There's no such limit." }
+    - "One round trip returns everything the dashboard needs, behind one admin check"
+    - { t: "JSONB is encrypted", why: "JSONB is a data format, not encryption." }
+  answer: 1
+  explain: "Fewer network trips keeps the page fast, and a single `SECURITY DEFINER` function means one place to get the admin check right."
+
+- after: "Build vs. Buy"
+  type: sort
+  q: "Build it yourself in SQL, or use a third-party analytics tool?"
+  buckets: ["Build it in SQL", "Use a third-party tool"]
+  items:
+    - { t: "Product-level questions about data already in your Postgres database", b: 0 }
+    - { t: "You don't want user data leaving your infrastructure", b: 0 }
+    - { t: "Tracking every button click and page view", b: 1 }
+    - { t: "Funnel charts across many steps, and A/B tests", b: 1 }
+  explain: "retire-time's analytics are pure SQL: the data is already in Postgres, the questions are product-level, and nothing leaves the platform."
+
+- after: "Lab 2"
+  type: choice
+  q: "Why divide by `NULLIF(COUNT(*), 0)` instead of `COUNT(*)`?"
+  options:
+    - { t: "It makes the percentage more accurate", why: "With users, the result is identical. It only matters in one edge case." }
+    - "If there are zero users, it returns an empty result instead of a divide-by-zero error"
+    - { t: "It skips users with NULL values", why: "`COUNT(*)` counts every row. `NULLIF` is about the denominator being zero." }
+  answer: 1
+  explain: "`NULLIF(x, 0)` turns 0 into NULL, and dividing by NULL gives NULL rather than crashing. A brand-new project with no users won't break the dashboard."

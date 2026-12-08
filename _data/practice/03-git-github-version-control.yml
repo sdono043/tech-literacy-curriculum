@@ -1,0 +1,97 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "The Problem Git Solves"
+  type: choice
+  q: "What's the key difference between clicking Save on your laptop and making a git commit?"
+  options:
+    - { t: "A commit is faster", why: "Speed isn't the point. Think about what happens to the old version." }
+    - "Save replaces the old version; a commit adds a new snapshot to a permanent history"
+    - { t: "A commit uploads the file to the internet", why: "Committing records a snapshot. Pushing or merging is what sends it anywhere." }
+    - { t: "There's no real difference", why: "There's a big one: what happens to the previous version." }
+  answer: 1
+  explain: "Every commit is kept, with who, when and why. That permanent chain is what lets a team answer \"which version is current, and how did we get here?\""
+
+- after: "Repository, Commit, Branch"
+  type: sort
+  q: "Repository, commit or branch?"
+  buckets: ["Repository", "Commit", "Branch"]
+  items:
+    - { t: "The container: all files, all history, all branches", b: 0 }
+    - { t: "`github.com/you/my-first-site`", b: 0 }
+    - { t: "Has a unique 40-character ID like `b5d8e5a…`", b: 1 }
+    - { t: "Has a message, an author, a timestamp and a parent", b: 1 }
+    - { t: "A named pointer you can add commits to without touching `main`", b: 2 }
+    - { t: "`fix/broken-link`", b: 2 }
+  explain: "The repository holds everything. Commits are the labeled snapshots inside it. A branch is a name pointing at a line of commits, so you can work without affecting `main`."
+
+- after: "The GitHub Workflow"
+  type: order
+  q: "Put the five-step cycle every change goes through in order."
+  steps:
+    - "Create a branch from `main`"
+    - "Make changes and commit them with clear messages"
+    - "Open a pull request"
+    - "Review what changed"
+    - "Merge into `main` and delete the branch"
+  explain: "Branch → commit → PR → review → merge. The retire-time project ran this loop 85+ times; each PR is a permanent record of what changed and why."
+
+- after: "Merging"
+  type: choice
+  q: "Branch A changes line 3 of `index.html`. Branch B, started from the same `main`, changes line 40 of the same file. Both are merged. What happens?"
+  options:
+    - "Git combines both changes automatically"
+    - { t: "A merge conflict — they touched the same file", why: "Conflicts happen when both branches change the *same lines*. Different parts of one file merge cleanly." }
+    - { t: "The second merge overwrites the first", why: "Git never silently throws work away. It combines changes or asks you." }
+    - { t: "Git refuses to merge B", why: "There's nothing incompatible here, so there's nothing to refuse." }
+  answer: 0
+  explain: "Git finds the shared starting point (the merge base) and combines each branch's changes. Only when both change the same lines does it stop and ask a human."
+
+- after: "GitHub Pages"
+  type: choice
+  q: "Why do teams avoid committing straight to `main` on a GitHub Pages site?"
+  options:
+    - { t: "GitHub charges for commits to `main`", why: "Commits are free. The issue is what `main` is connected to." }
+    - "Whatever lands on `main` goes live in about a minute — including half-finished work"
+    - { t: "Commits to `main` can't be undone", why: "They can be reverted, but by then real people may already have seen the broken site." }
+    - { t: "Only administrators can see `main`", why: "`main` is what *everyone* sees — that's the point." }
+  answer: 1
+  explain: "`main` is production. A branch keeps unfinished work away from real users until it's been reviewed and merged."
+
+- after: "Reading Commit History"
+  type: multi
+  q: "Which commit messages would actually help someone reading the history six months from now?"
+  options:
+    - "`fix: auth screen invisible after CSS rule addition`"
+    - "`Fix typo in hero headline`"
+    - { t: "`update file`", why: "Which file? Why? The diff shows *what*, but this message adds nothing." }
+    - { t: "`changes`", why: "Tells the reader nothing they couldn't see in the diff." }
+    - "`feat: add contact page so recruiters can reach me`"
+  answer: [0, 1, 4]
+  explain: "Good messages say what changed and, ideally, why. The diff can't tell a future reader *why* — only the message can."
+
+- after: "Lab 1"
+  type: choice
+  q: "Which is the best branch name for fixing a broken link on your contact page?"
+  options:
+    - { t: "`mybranch`", why: "Every branch is yours. The name should say what the work is." }
+    - { t: "`test`", why: "Says nothing about the work, and \"test\" branches tend to get merged by accident." }
+    - "`fix/contact-page-link`"
+    - { t: "`branch2`", why: "Numbered names are meaningless once there are a few of them." }
+  answer: 2
+  explain: "A descriptive name like `fix/contact-page-link` or `feat/add-contact-page` tells everyone what's happening on it before they open it."
+
+- after: "Lab 2"
+  type: find
+  q: "Read this site's own history like Lab 2. Find the merged pull request that switched the site to the **red, white and blue** palette. What's its number?"
+  steps:
+    - "Open this site's merged pull requests (button below)"
+    - "Scan the titles for the color change"
+    - "Open it and look at its **Commits** and **Files changed** tabs"
+  link: { href: "https://github.com/sdono043/tech-literacy-curriculum/pulls?q=is%3Apr+is%3Amerged", text: "Open the merged pull requests" }
+  accept: ['#? ?13']
+  answer: "13"
+  placeholder: "The PR number"
+  near:
+    - { re: '^#? ?12$', msg: "Close — #12 added the flag favicon. The palette change came right after it." }
+    - { re: '^#? ?1[0-9]$', msg: "That's a real PR, but not the palette change. Read the titles again." }
+  how: "Look for \"Switch to red, white & blue palette and use the flag icon as the logo.\""
+  explain: "PR #13. Notice how the title alone tells you what happened, without reading any code. That's the payoff of good PR titles and descriptions."

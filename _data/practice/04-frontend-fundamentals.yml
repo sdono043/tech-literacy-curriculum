@@ -1,0 +1,139 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "How the Browser Turns Files"
+  type: order
+  q: "Put the browser's steps for turning files into a page in order."
+  steps:
+    - "Fetch the HTML file"
+    - "Parse the HTML into the DOM (a tree of every element)"
+    - "Fetch and apply the CSS"
+    - "Run the JavaScript"
+  explain: "Order matters: JavaScript that runs before an element exists in the DOM can't find it."
+
+- after: "HTML as Structure"
+  type: sort
+  q: "HTML, CSS or JavaScript — which one is responsible?"
+  buckets: ["HTML (what it is)", "CSS (how it looks)", "JavaScript (what it does)"]
+  items:
+    - { t: "\"This is a button\"", b: 0 }
+    - { t: "`<nav>` tells screen readers this is navigation", b: 0 }
+    - { t: "The button is navy with rounded corners", b: 1 }
+    - { t: "Two columns on a phone, six on a wide screen", b: 1 }
+    - { t: "Clicking the button loads new data", b: 2 }
+    - { t: "Show an error if the email field is empty", b: 2 }
+  explain: "Structure, appearance, behavior. Real code blurs the lines, but this model tells you where to look when something's wrong."
+
+- after: "CSS Custom Properties"
+  type: text
+  q: "Your stylesheet defines `--text3` in `:root`. Type the value you'd put after `color:` to use it."
+  accept: ['var\( ?--text3 ?\)']
+  answer: "var(--text3)"
+  near:
+    - { re: '^--text3$', msg: "Close — you need to wrap the name in `var( )` to use it." }
+    - { re: '^#', msg: "That's a raw hex color. The point of a token is to *not* hard-code it." }
+    - { re: 'text3', msg: "Check the syntax: `var(` + the full name with both dashes + `)`." }
+  hint: "Tokens are used with `var( )`."
+  explain: "`color: var(--text3)`. Change `--text3` once in `:root` and every element using it updates — including in dark mode."
+
+- after: "Dark Mode"
+  type: choice
+  q: "A new card component uses `background: var(--bg2)`. The user switches their phone to dark mode. What do you have to change in the card's CSS?"
+  options:
+    - "Nothing — the token's value changes, so the card follows automatically"
+    - { t: "Add a dark-mode media query to the card", why: "Only the token definitions need dark values. Components that use tokens follow along." }
+    - { t: "Write a second card component for dark mode", why: "That's exactly the duplication tokens avoid." }
+    - { t: "Use JavaScript to change the color", why: "CSS handles it with no JavaScript at all." }
+  answer: 0
+  explain: "Dark mode redefines the token values, not the components. If a component uses tokens, dark mode just works; if it uses a raw hex color, it won't."
+
+- after: "CSS Specificity"
+  type: order
+  q: "Rank these from strongest (wins) to weakest."
+  steps:
+    - "Inline style — `style=\"display:none\"`"
+    - "ID selector — `#auth-screen`"
+    - "Class selector — `.auth-card`"
+    - "Element selector — `div`"
+  explain: "More specific beats less specific, whatever the order. Only when specificity ties does the later rule win."
+
+- after: "CSS Specificity"
+  type: choice
+  q: "The stylesheet says `#auth-screen { display: none; }`. JavaScript then runs `document.getElementById('auth-screen').style.display = '';`. What happens?"
+  options:
+    - { t: "The sign-in screen appears", why: "Clearing the inline style doesn't *show* it — it falls back to the stylesheet rule." }
+    - "It stays hidden, because clearing the inline style falls back to the stylesheet's `display: none`"
+    - { t: "The page throws an error", why: "The code runs fine. It just doesn't do what the author expected." }
+  answer: 1
+  explain: "This is the real admin-page bug. `''` removes the inline style; what's left is the stylesheet rule, which also hides it. The fix: set `'flex'` (or `'block'`) explicitly."
+
+- after: "Responsive Layout"
+  type: choice
+  q: "Given this CSS, how many columns of stats does someone see on a 1024px-wide laptop?"
+  code: |
+    .admin-stats { grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 800px) {
+      .admin-stats { grid-template-columns: repeat(6, 1fr); }
+    }
+  options:
+    - { t: "2", why: "2 is the base (mobile-first) rule. The media query applies at 800px and wider." }
+    - "6"
+    - { t: "8", why: "Nothing adds columns together — the media query replaces the base rule." }
+  answer: 1
+  explain: "`min-width: 800px` means \"at least 800px wide.\" 1024 qualifies, so 6 columns. On a 390px phone, the base rule gives 2."
+
+- after: "Lab 3"
+  type: text
+  q: "Fix the bug from Lab 3. Rewrite this line so the screen reliably appears: `document.getElementById('demo-screen').style.display = '';`"
+  accept: ['(document\.getElementById\(["\x27]demo-screen["\x27]\)\.)?style\.display ?= ?["\x27](block|flex)["\x27]']
+  answer: "document.getElementById('demo-screen').style.display = 'block'"
+  near:
+    - { re: '= ?["\x27]["\x27]', msg: "That's the original line — empty quotes are the bug." }
+    - { re: 'none', msg: "`none` hides it. You want a value that shows it." }
+  hint: "Set the display to a real value instead of clearing it."
+  explain: "Setting `'block'` (or `'flex'`) is an inline style, which beats the stylesheet's `#demo-screen { display: none; }`. Clearing it just hands control back to that rule."
+
+- after: "HTML as Structure"
+  type: find
+  q: "On the practice range there's an invisible element with the id `range-cache`. Find it in the **Elements** tab. What's the value of its `data-callsign` attribute?"
+  steps:
+    - "Open the practice range and press F12 → **Elements**"
+    - "Press Ctrl+F (Cmd+F on a Mac) inside the Elements tab and search for `range-cache`"
+    - "Read the element's `data-callsign=\"…\"` attribute"
+  link: { href: "/labs/devtools.html#hidden-cache", text: "Open the practice range" }
+  accept: ['"?nighthawk"?']
+  answer: "NIGHTHAWK"
+  placeholder: "The callsign"
+  how: "The element is `<div id=\"range-cache\" hidden data-callsign=\"NIGHTHAWK\"></div>` — hidden from view, but fully visible in the Elements tab."
+  explain: "NIGHTHAWK. Hidden isn't secret: everything in the HTML is downloaded to the visitor's computer, whether it's shown or not."
+
+- after: "CSS Custom Properties"
+  type: find
+  q: "On the practice range, inspect the green **status light**. Its color comes from a custom property. What's the property's **value**?"
+  steps:
+    - "Open the practice range, right-click the status light and choose **Inspect**"
+    - "In the **Styles** pane, find `background: var(--…)`"
+    - "Find where that custom property is defined (on a parent element) and read its value"
+  link: { href: "/labs/devtools.html#status-light", text: "Open the practice range" }
+  accept: ['#?1d7a43', 'rgb\( ?29, ?122, ?67 ?\)']
+  answer: "#1d7a43"
+  placeholder: "A color value"
+  near:
+    - { re: '^--range-signal', msg: "That's the property's name. What value is it set to?" }
+    - { re: '^var\(', msg: "That's how it's *used*. Find where `--range-signal` is *defined*." }
+    - { re: 'green', msg: "Be precise — the value is written as a hex color." }
+  how: "The light uses `background: var(--range-signal)`. Scroll the Styles pane to the parent `.range-light-wrap` rule: `--range-signal: #1d7a43`."
+  explain: "`#1d7a43`. Change it in the Styles pane and watch the light change — one token, one place."
+
+- after: "Lab 3"
+  type: find
+  q: "The practice range has a **Locked panel** with the exact Lab 3 bug: its Show button runs `style.display = ''`. Use DevTools to make the panel appear. What codeword does it reveal?"
+  steps:
+    - "Open the practice range and click **Show the panel** — notice nothing happens"
+    - "Press F12 → **Console**"
+    - "Type the fixed line from Lab 3, using the id `range-panel`, and press Enter"
+    - "(Or: in the **Elements** tab, select `#range-panel` and untick its `display: none` rule)"
+  link: { href: "/labs/devtools.html#locked-panel", text: "Open the practice range" }
+  accept: ['"?ironside"?']
+  answer: "IRONSIDE"
+  placeholder: "The codeword"
+  how: "In the Console: `document.getElementById('range-panel').style.display = 'block'`. The inline style beats the stylesheet rule, the panel appears, and it shows the codeword."
+  explain: "IRONSIDE. You fixed a real cascade bug live in the browser — the same fix that brought the admin sign-in screen back."

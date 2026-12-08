@@ -1,0 +1,114 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "A word on safety"
+  type: sort
+  q: "Match each plain-English description to its GitHub word."
+  buckets: ["Repository", "Commit", "Branch", "Pull request", "Merge"]
+  items:
+    - { t: "A project folder that remembers every change ever made to it", b: 0 }
+    - { t: "One saved change, with a short note explaining why", b: 1 }
+    - { t: "A safe copy of `main` where you can work without touching the live version", b: 2 }
+    - { t: "A request to bring a branch's changes into `main`, so someone can review them first", b: 3 }
+    - { t: "Accepting the request, so the changes become part of `main`", b: 4 }
+  explain: "Repository holds everything; commits stack up inside it; a branch is where new commits go before they're ready; a pull request proposes them; merging accepts them into `main`."
+
+- after: "A word on safety"
+  type: multi
+  q: "Your practice repository is public. Which of these are fine to put in it?"
+  options:
+    - "An `index.html` page that says hello"
+    - "A README describing what the project is"
+    - { t: "The password to your email account", why: "Anything in a public repository can be read — and copied — by anyone, forever. Passwords never go in a repo." }
+    - { t: "Your home address", why: "Personal details like your address don't belong in a public repo; anyone on the internet can see it." }
+    - { t: "Your Social Security number", why: "Never. Even deleting it later doesn't help — it stays in the commit history." }
+  answer: [0, 1]
+  explain: "Public means anyone on the internet can read it. Code and project notes are fine; anything private is not."
+
+- after: "Lab 1"
+  type: choice
+  q: "Which email address should you sign up for GitHub with?"
+  options:
+    - { t: "Your military `.mil` address, since it's official", why: "You'll lose that inbox when you leave the service, and with it the easiest way back into your account." }
+    - { t: "Your current employer's work email", why: "If you change jobs, you lose the inbox — and possibly the account." }
+    - { t: "A personal email you'll keep long-term", why: "Right: an inbox you'll control for years is how you recover the account later." }
+    - { t: "A throwaway address you made just for this", why: "If you stop checking it, you can't reset your password or get security alerts." }
+  answer: 2
+  explain: "GitHub becomes part of your professional identity. Tie it to an inbox you'll still own in five years, then turn on 2FA and save your recovery codes offline."
+
+- after: "Lab 3"
+  type: choice
+  q: "Which is the best commit message for adding your first web page?"
+  options:
+    - { t: "`update`", why: "It says something changed, but not what or why. Future you will learn nothing from it." }
+    - { t: "`stuff`", why: "Tells a reader nothing. Commit history is only useful when the messages tell the story." }
+    - "`Add a home page for my practice site`"
+    - { t: "`asdf`", why: "A placeholder message makes the history useless." }
+  answer: 2
+  explain: "A good message says what changed and, ideally, why — so anyone reading the history later understands it without opening the files."
+
+- after: "Lab 4"
+  type: text
+  q: "Web servers look for one specific file name as a site's home page. Type it exactly."
+  accept: ['index\.html']
+  answer: "index.html"
+  near:
+    - { re: '^index\.html?$', msg: "Close. Use the full `.html` ending the lab uses." }
+    - { re: '^index', msg: "Check the ending: it's an HTML file." }
+    - { re: 'home|main', msg: "Not that one. It's the name the lab tells you to use in step 2." }
+  hint: "All lowercase, with the `.html` ending."
+  explain: "`index.html` at the top level of the repository is what GitHub Pages serves when someone visits your site's address. `Index.html` (capital I) won't work."
+
+- after: "Lab 5"
+  type: order
+  q: "Put the professional workflow for changing your live site in order."
+  steps:
+    - "Edit the file and commit to a **new branch**"
+    - "Open a pull request that explains what and why"
+    - "Review the **Files changed** tab"
+    - "Merge the pull request"
+    - "Delete the branch"
+    - "Refresh the live site about a minute later"
+  explain: "Branch → pull request → review → merge. Nothing reaches the live site until the merge, which is exactly why the review step is safe."
+
+- after: "Lab 5"
+  type: choice
+  q: "You've opened a pull request with new wording but haven't merged it yet. What does your live site show?"
+  options:
+    - { t: "The new wording — opening the PR published it", why: "Opening a PR only proposes the change. The live site is built from `main`." }
+    - "The old wording"
+    - { t: "An error page until the PR is merged or closed", why: "The live site keeps working normally; it just doesn't include the change yet." }
+    - { t: "Both versions, side by side", why: "The site only ever shows what's in `main`." }
+  answer: 1
+  explain: "GitHub Pages publishes `main`. Your change lives on a branch until you merge it — that's the whole point of a branch."
+
+- after: "Lab 6"
+  type: choice
+  q: "You open a conflict and see this. Which headline is already on `main`?"
+  code: |
+    <<<<<<< headline-b
+      <h1>Hello — I'm Jane, future security analyst</h1>
+    =======
+      <h1>Hello — I'm Jane, future network engineer</h1>
+    >>>>>>> main
+  options:
+    - { t: "\"future security analyst\"", why: "The top half (above `=======`) is the branch you're merging — `headline-b`." }
+    - "\"future network engineer\""
+    - { t: "Neither — `main` is empty until you resolve it", why: "`main` already has the merged `headline-a` change; that's what you're conflicting with." }
+  answer: 1
+  explain: "Top half = this branch's version, bottom half = what's on `main` now. Keep the line you want, delete all three marker lines, then mark it resolved."
+
+- after: "Lab 7"
+  type: find
+  q: "This website is built with the same pull request workflow you just practiced. Find the merged pull request that **added Module 0** to this site. What's its number?"
+  steps:
+    - "Open this site's repository on GitHub (button below)"
+    - "Click the **Pull requests** tab, then **Closed**"
+    - "Find the PR whose title mentions Module 0 (Before You Start)"
+    - "Its number is after the `#`, next to the title"
+  link: { href: "https://github.com/sdono043/tech-literacy-curriculum/pulls?q=is%3Apr+is%3Amerged", text: "Open the merged pull requests" }
+  accept: ['#? ?14']
+  answer: "14"
+  placeholder: "The PR number"
+  near:
+    - { re: '^#? ?1[0-9]$', msg: "That's a real PR from this repo, but not the one that added Module 0. Check the titles again." }
+  how: "On the Closed list, look for \"Add Module 0 (Before You Start) and clean up module content.\""
+  explain: "PR #14. Open it and read the description and the **Files changed** tab. That's the permanent record of what changed and why, which is exactly what you'll write for your own changes."

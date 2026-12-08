@@ -1,0 +1,89 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Primary Keys"
+  type: choice
+  q: "Why is `ticker` (like \"AAPL\") a bad primary key for the `positions` table?"
+  options:
+    - { t: "Tickers are too short", why: "Length isn't the problem — uniqueness is." }
+    - "It isn't unique: many users own AAPL, and one user can own it in several lots"
+    - { t: "Primary keys must be numbers", why: "retire-time uses UUIDs, which aren't plain numbers. They just have to be unique." }
+    - { t: "Tickers can't be searched", why: "You can filter on tickers fine; they just can't identify a single row." }
+  answer: 1
+  explain: "A primary key must be unique for every row, forever. A UUID like `a4b8c2d1-…` is; a ticker is not."
+
+- after: "Foreign Keys"
+  type: choice
+  q: "`positions.user_id` is defined as `UUID REFERENCES profiles(id) ON DELETE CASCADE`. A user deletes their account. What happens to their positions?"
+  options:
+    - { t: "They stay, pointing at a user that no longer exists", why: "That's the spreadsheet problem a foreign key prevents." }
+    - "The database deletes them automatically"
+    - { t: "The delete is blocked until you remove the positions by hand", why: "That would happen without `ON DELETE CASCADE`. With it, the database cleans up for you." }
+    - { t: "They're moved to an admin account", why: "Nothing in this constraint reassigns rows." }
+  answer: 1
+  explain: "`REFERENCES` makes the database reject positions for users that don't exist. `ON DELETE CASCADE` says: when the user goes, their positions go too."
+
+- after: "The Four SQL Operations"
+  type: sort
+  q: "Which SQL statement does each job?"
+  buckets: ["SELECT", "INSERT", "UPDATE", "DELETE"]
+  items:
+    - { t: "Show my positions sorted by ticker", b: 0 }
+    - { t: "Record a stock I just bought for the first time", b: 1 }
+    - { t: "I bought 5 more shares — change the count", b: 2 }
+    - { t: "I sold everything — remove the position", b: 3 }
+  explain: "Read, create, update, delete — CRUD. `UPDATE` and `DELETE` almost always need a `WHERE`, or they change every row."
+
+- after: "The Four SQL Operations"
+  type: text
+  q: "Finish the query so it returns only positions with more than 0 shares: `SELECT ticker, shares FROM positions ______`"
+  accept: ['where (positions\.)?shares ?> ?0']
+  answer: "WHERE shares > 0"
+  near:
+    - { re: '>= ?0', msg: "`>= 0` includes positions with zero shares. You want *more than* 0." }
+    - { re: '^shares', msg: "You need the keyword that filters rows first." }
+    - { re: '^having', msg: "`HAVING` filters after grouping. To filter rows, use the other one." }
+  hint: "The filter keyword, then the condition."
+  explain: "`WHERE shares > 0` filters rows before anything else happens. (SQL keywords aren't case-sensitive, but uppercase is the convention.)"
+
+- after: "JOINs"
+  type: choice
+  q: "Which of these needs a JOIN?"
+  options:
+    - { t: "Count all positions", why: "Everything you need is in `positions`." }
+    - "List each user's email next to the tickers they own"
+    - { t: "Find positions with more than 100 shares", why: "Shares live in `positions`, so one table is enough." }
+    - { t: "Sort positions by average cost", why: "`avg_cost` is in `positions`, so no second table is needed." }
+  answer: 1
+  explain: "Email lives in `profiles` and tickers live in `positions`. When the data you need spans two tables, you JOIN on the foreign key: `ON positions.user_id = profiles.id`."
+
+- after: "Relational vs. Document"
+  type: sort
+  q: "Relational (SQL) or document (NoSQL) — which fits better?"
+  buckets: ["Relational", "Document"]
+  items:
+    - { t: "A retirement app that sums each user's positions with `GROUP BY`", b: 0 }
+    - { t: "Users, positions and plans that all point at each other", b: 0 }
+    - { t: "A chat message with its replies stored inside it", b: 1 }
+    - { t: "A project where you genuinely don't know the shape of the data yet", b: 1 }
+  explain: "Relationships, queries across them, and aggregates favor relational. Self-contained, hierarchical or unknown-shape data favors documents."
+
+- after: "Indexes"
+  type: choice
+  q: "Nearly every query on `positions` filters by `user_id`. What should you index?"
+  options:
+    - "`user_id`"
+    - { t: "Every column, just in case", why: "Indexes take space and slow down every write. Index what you actually filter on." }
+    - { t: "Nothing — indexes are only for huge companies", why: "Without one, every query scans the whole table, row by row." }
+    - { t: "`avg_cost`", why: "You rarely filter on it. Index the columns your queries look things up by." }
+  answer: 0
+  explain: "Index the columns you filter on most — usually foreign keys like `user_id`. `CREATE INDEX positions_user_id_idx ON positions(user_id);`"
+
+- after: "Lab 2"
+  type: text
+  q: "Finish the query to count how many positions each user has: `SELECT user_id, COUNT(*) FROM positions ______`"
+  accept: ['group by (positions\.)?user_id']
+  answer: "GROUP BY user_id"
+  near:
+    - { re: '^where', msg: "`WHERE` filters rows. To get one count *per user*, you need to group them." }
+    - { re: '^order by', msg: "`ORDER BY` sorts. You need one row per user, which is a different clause." }
+  hint: "Two words, then the column you want one row per."
+  explain: "`GROUP BY user_id` makes one row per user, and `COUNT(*)` counts the rows in each group."

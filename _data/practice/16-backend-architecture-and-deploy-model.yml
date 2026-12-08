@@ -1,0 +1,67 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Part 1"
+  type: sort
+  q: "Which piece of a serverless app is each one?"
+  buckets: ["Frontend host", "Backend function", "Database", "File store", "Access policy", "Identity"]
+  items:
+    - { t: "Serves `index.html` and `app.js` to anyone, byte for byte", b: 0 }
+    - { t: "Holds a secret API key and runs trusted checks", b: 1 }
+    - { t: "A post's title, author and timestamp", b: 2 }
+    - { t: "The 3 MB photo attached to that post", b: 3 }
+    - { t: "`firestore.rules` or RLS policies", b: 4 }
+    - { t: "A signed token carrying a claim like `resident: true`", b: 5 }
+  explain: "The product names change by vendor; the roles don't. The photo goes in the file store, and its *path* goes in the database record."
+
+- after: "Part 1"
+  type: choice
+  q: "A Cloud Function uses the Firebase Admin SDK (or a Supabase service-role key) to write to the database. Do your security rules / RLS apply to it?"
+  options:
+    - { t: "Yes — rules apply to everything", why: "Rules govern the *direct* path from browsers. Admin credentials skip them by design." }
+    - "No — trusted server code with an admin credential skips the rules, so the function's own code must do the checking"
+    - { t: "Only for reads", why: "Admin credentials bypass rules for reads and writes alike." }
+  answer: 1
+  explain: "Rules guard the browser's direct path. On the function path, your code is the guard — which is why functions must verify the caller before writing."
+
+- after: "Part 2"
+  type: sort
+  q: "You're watching the Network tab. What guards each request?"
+  buckets: ["Rules / RLS (Path A, direct)", "Your function code (Path B)"]
+  items:
+    - { t: "A read straight from `firestore.googleapis.com`", b: 0 }
+    - { t: "A `select` sent to your Supabase project's REST URL", b: 0 }
+    - { t: "A POST to `…cloudfunctions.net/createPost`", b: 1 }
+    - { t: "A call to `…/functions/v1/price-alerts`", b: 1 }
+  explain: "Direct to the database host = Path A, guarded by rules. To your function = Path B, guarded by your code."
+
+- after: "Part 2"
+  type: choice
+  q: "All writes go through a function that checks everything. Why do the write rules on that collection still matter?"
+  options:
+    - { t: "They don't — the function covers it", why: "The function only guards *its* path. The browser can still try the direct path." }
+    - "They're what stops the browser from skipping the function and writing directly"
+    - { t: "They make the function faster", why: "The function's admin credential skips the rules entirely." }
+  answer: 1
+  explain: "Two paths, two guards. Lock direct writes in the rules, so the only way in is through the function that checks things."
+
+- after: "Part 3"
+  type: sort
+  q: "You merged a pull request. Which changes are live now, and which need another step?"
+  buckets: ["Live once the PR merges", "Needs a backend (function) deploy", "Needs a rules deploy or migration"]
+  items:
+    - { t: "A new button label in `app.js`", b: 0 }
+    - { t: "A new page added to the client-side page list", b: 0 }
+    - { t: "An edit to an allow-list inside a Cloud Function", b: 1 }
+    - { t: "Opening a collection to signed-in reads in `firestore.rules`", b: 2 }
+    - { t: "Raising the upload size cap in `storage.rules`", b: 2 }
+  explain: "Merging ships what the static host serves — the frontend. Functions and rules each have their own deploy command."
+
+- after: "Lab 5"
+  type: choice
+  q: "A PR edited a frontend list, an allow-list inside a function, and an admin label. After merging, the frontend changed but the feature didn't work. Minutes later it started working with no code changes. What fixed it?"
+  options:
+    - { t: "The browser cache expired", why: "The frontend half was already live. The stuck half was on the server." }
+    - "Someone ran the backend (functions) deploy"
+    - { t: "GitHub Pages finished building", why: "Pages only serves the frontend, which was already working." }
+    - { t: "DNS propagated", why: "No addresses changed — only code." }
+  answer: 1
+  explain: "Two files in one commit, two pipelines, two go-live times. The rule: if a PR touches function code or rules, merging isn't the deploy."

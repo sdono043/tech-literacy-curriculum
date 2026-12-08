@@ -1,0 +1,72 @@
+# Interactive practice checks for this module. See assets/js/practice.js for the format.
+- after: "Migration and the ETL shape"
+  type: order
+  q: "Put the migration of the neighborhood mailing list in ETL order."
+  steps:
+    - "**Extract** — parse the mailing-list text into raw entries"
+    - "**Transform** — split names, normalize categories, add `source: \"migrated\"`"
+    - "**Load** — write the clean records into the new collections"
+  explain: "Extract, transform, load. Provenance (`source: \"migrated\"`) gets added during the transform, so every record remembers where it came from."
+
+- after: "Idempotency"
+  type: choice
+  q: "The importer printed **\"Imported 95, skipped 2.\"** What does \"skipped 2\" mean?"
+  options:
+    - { t: "Two records failed and were lost", why: "Nothing failed. Skips are the importer protecting you." }
+    - "Two entries matched names already loaded, so they weren't added twice"
+    - { t: "Two records need to be typed in by hand", why: "They were already there — under another category in the source." }
+  answer: 1
+  explain: "One vendor was listed under two categories; the second copy was a duplicate by name and was correctly skipped. \"Skipped\" is a feature."
+
+- after: "Idempotency"
+  type: text
+  q: "The importer is idempotent. Someone accidentally runs it a second time on the same 97-entry source. How many records does the second run **import**?"
+  accept: ['0|zero|none']
+  answer: "0"
+  near:
+    - { re: '^95$', msg: "That's what the *first* run imported. What's left to add the second time?" }
+    - { re: '^97$', msg: "Every entry is now a duplicate by name. What does an idempotent importer do with duplicates?" }
+  explain: "0 imported, 97 skipped. Safe to re-run is what makes an importer trustworthy; a non-idempotent one would have loaded everyone twice."
+
+- after: "Why name matching is genuinely hard"
+  type: sort
+  q: "Same person, or not? (Each pair is at the same address.)"
+  buckets: ["Same person", "Not the same person"]
+  items:
+    - { t: "\"Sam\" (sign-up) and \"Samuel Reyes\" (record)", b: 0 }
+    - { t: "\"Jay\" (sign-up) and \"James Amato\" (record)", b: 0 }
+    - { t: "\"Jay Amato\" (sign-up) and the James in \"Rachel & James Amato\" (ticket)", b: 0 }
+    - { t: "\"Jay Smith\" and \"Jay Jones\"", b: 1 }
+  explain: "Prefix match (Sam/Samuel), a nickname table (Jay/James), splitting multi-person strings (Rachel & James), and requiring the same last name (Smith ≠ Jones)."
+
+- after: "Why name matching is genuinely hard"
+  type: choice
+  q: "The matcher already handles prefixes, so \"Sam\" matches \"Samuel.\" Which rule does it still need so \"Jay\" matches \"James\"?"
+  options:
+    - { t: "A looser prefix match", why: "\"Jay\" isn't the start of \"James\" no matter how loose the prefix check is — and looser rules cause false merges." }
+    - "A nickname table (Jay → James, Bob → Robert, …)"
+    - { t: "Ignore first names entirely", why: "Then every Amato at the address would merge into one person." }
+    - { t: "Match on address only", why: "Households have several people. That would merge Rachel and James." }
+  answer: 1
+  explain: "Some nicknames aren't prefixes. A small lookup table catches them, while the last-name rule keeps unrelated people apart."
+
+- after: "False merge vs. false split"
+  type: sort
+  q: "False merge or false split?"
+  buckets: ["False merge", "False split"]
+  items:
+    - { t: "Two different neighbors shown as one person", b: 0 }
+    - { t: "One home's record ends up attributed to the wrong family", b: 0 }
+    - { t: "\"Jay Amato\" and \"James Amato\" both listed for the same home", b: 1 }
+    - { t: "The same vendor appears twice in the directory", b: 1 }
+  explain: "A false split is visible and annoying; a false merge can hide or expose the wrong person. On a neighbor map, lean toward the split."
+
+- after: "Provenance and verification"
+  type: choice
+  q: "Why does every migrated record keep `source: \"migrated\"`?"
+  options:
+    - { t: "The database requires a source field", why: "It's a design choice, not a database rule." }
+    - "So you can tell imported data from resident-entered data — and undo a bad import"
+    - { t: "To make records load faster", why: "It's about trust, not speed." }
+  answer: 1
+  explain: "Provenance answers \"where did this come from?\" later. Combined with a verified summary like \"Imported 95, skipped 2,\" it's how you trust a migration."
