@@ -140,7 +140,12 @@
     }
 
     check.addEventListener('click', function () {
-      var r = api.grade();
+      if (check.disabled) return;
+      check.disabled = true;
+      Promise.resolve(api.grade()).then(function (r) { check.disabled = false; graded(r); },
+        function (e) { check.disabled = false; feedback('wrong', e.message || 'Something went wrong. Try again.'); });
+    });
+    function graded(r) {
       if (r.empty) { feedback('wrong', r.msg || 'Choose or type an answer first.'); return; }
       if (r.ok) { finish('right', r.msg || ''); markSolved(true); return; }
       misses++;
@@ -148,7 +153,7 @@
       if (item.hint && misses >= 1) tip = (tip ? tip + ' ' : '') + 'Hint: ' + item.hint;
       feedback('wrong', tip || 'Have another look and try again.');
       if (misses >= 2) reveal.hidden = false;
-    });
+    }
     reveal.addEventListener('click', function () {
       api.show();
       finish('shown', (api.answerText ? api.answerText() : '') + (item.how ? ' — ' + item.how : ''));
@@ -164,13 +169,13 @@
       fb.className = 'practice-fb';
       fb.innerHTML = '';
       markSolved(false);
-      var first = body.querySelector('input, select, button');
+      var first = body.querySelector('textarea, input, select, button');
       if (first) first.focus();
     });
     if (api.onEnter) api.onEnter(function () { check.click(); });
 
     if (solved.indexOf(id) !== -1) {
-      api.show();
+      if (item.type === 'sql') { body.querySelector('textarea').value = item.solution; } else api.show();
       finish('right', 'You solved this earlier.');
       card.classList.add('is-solved');
     }
@@ -181,6 +186,63 @@
   var TYPES = {
     choice: function (item, body, qid) { return options(item, body, qid, false); },
     multi: function (item, body, qid) { return options(item, body, qid, true); },
+
+    // SQL playground: write a real query, run it on sample data, and compare with the answer.
+    sql: function (item, body, qid) {
+      body.appendChild(window.VTSQL.schemaBox());
+      var ta = el('textarea', 'sql-editor');
+      ta.id = qid + '-sql';
+      ta.rows = Math.max(3, (item.starter || '').split('\n').length + 1);
+      ta.spellcheck = false;
+      ta.setAttribute('autocapitalize', 'off');
+      ta.setAttribute('aria-labelledby', qid + '-q');
+      ta.value = item.starter || '';
+      body.appendChild(ta);
+      var bar = el('div', 'sql-bar');
+      var runBtn = el('button', 'btn btn-ghost btn-sm', 'Run query');
+      runBtn.type = 'button';
+      bar.appendChild(runBtn);
+      bar.appendChild(el('span', 'sql-tip', 'Run to see the result. Check to grade it. (Ctrl+Enter checks.)'));
+      body.appendChild(bar);
+      var out = el('div', 'sql-out');
+      out.setAttribute('aria-live', 'polite');
+      body.appendChild(out);
+      var expected = null;
+      function want() { return expected || (expected = window.VTSQL.run(item.solution)); }
+      function show(res) { out.innerHTML = ''; out.appendChild(window.VTSQL.table(res, 'Your query result')); return res; }
+      function exec() {
+        out.innerHTML = '';
+        out.appendChild(el('p', 'sql-loading', 'Running…'));
+        return window.VTSQL.run(ta.value).then(show, function (e) {
+          out.innerHTML = '';
+          var msg = String(e && e.message || e);
+          if (/load/i.test(msg)) throw e;
+          out.appendChild(el('p', 'sql-error', 'SQL error: ' + msg));
+          return null;
+        });
+      }
+      runBtn.addEventListener('click', function () { exec().catch(function (e) { out.innerHTML = ''; out.appendChild(el('p', 'sql-error', e.message)); }); });
+      var locked = false;
+      return {
+        grade: function () {
+          if (!ta.value.trim()) return { empty: true, msg: 'Write a query first.' };
+          return exec().then(function (got) {
+            if (!got) return { ok: false, msg: 'Fix the SQL error shown above, then check again.' };
+            return want().then(function (w) {
+              var r = window.VTSQL.compare(got, w, !!item.ordered);
+              ta.classList.toggle('is-right', r.ok);
+              ta.classList.toggle('is-wrong', !r.ok);
+              return r;
+            });
+          });
+        },
+        show: function () { ta.value = item.solution; ta.classList.remove('is-wrong'); ta.classList.add('is-right'); exec(); },
+        answerText: function () { return 'the query is now in the editor, with its result below.'; },
+        reset: function () { ta.value = item.starter || ''; ta.classList.remove('is-right', 'is-wrong'); out.innerHTML = ''; },
+        lock: function (on) { locked = on; ta.readOnly = on; runBtn.disabled = on; },
+        onEnter: function (fn) { ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); fn(); } }); }
+      };
+    },
 
     // "Go find it": a short mission in real DevTools or a real site, then type what you found.
     find: function (item, body, qid) {

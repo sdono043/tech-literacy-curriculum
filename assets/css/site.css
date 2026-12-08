@@ -666,3 +666,28 @@ img { max-width: 100%; height: auto; }
 .range-check input { width: 18px; height: 18px; accent-color: var(--brand); }
 .prose .range-result { margin: 0; white-space: pre-wrap; word-break: break-all; }
 .prose .range-note { font-size: 14.5px; color: var(--text3); }
+
+/* ========================================================================== SQL playground */
+.sql-schema { margin: 0 0 10px; font-size: 14.5px; color: var(--text2); }
+.sql-schema summary { cursor: pointer; font-weight: 600; color: var(--brand-ink); }
+.prose .sql-schema ul { margin: 8px 0; padding-left: 1.2em; }
+.prose .sql-schema li { margin: 3px 0; }
+.prose .sql-schema p { margin: 6px 0 0; font-size: 13.5px; color: var(--text3); }
+.sql-editor {
+  display: block; width: 100%; resize: vertical; min-height: 84px;
+  font: 500 14.5px/1.55 var(--mono); color: var(--text1); background: var(--code-bg);
+  padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border2); tab-size: 2;
+}
+.sql-editor:focus { outline: 3px solid color-mix(in srgb, var(--brand) 40%, transparent); outline-offset: 1px; }
+.sql-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.sql-tip { font-size: 13.5px; color: var(--text3); }
+.sql-out:empty { display: none; }
+.sql-out { margin-top: 12px; }
+.sql-result { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+.prose .sql-result table { margin: 0; width: 100%; border-collapse: collapse; font: 500 14px/1.4 var(--mono); }
+.prose .sql-result th, .prose .sql-result td { padding: 7px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.prose .sql-result th { background: var(--bg3); color: var(--text2); font-weight: 700; }
+.sql-result td.is-null { color: var(--text3); font-style: italic; }
+.prose .sql-count { margin: 0; padding: 6px 12px; font-size: 13px; color: var(--text3); }
+.prose .sql-error { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--bad-soft); font: 500 14px/1.5 var(--mono); color: var(--text1); }
+.prose .sql-loading { margin: 0; font-size: 14px; color: var(--text3); }

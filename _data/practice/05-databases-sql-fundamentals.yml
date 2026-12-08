@@ -87,3 +87,40 @@
     - { re: '^order by', msg: "`ORDER BY` sorts. You need one row per user, which is a different clause." }
   hint: "Two words, then the column you want one row per."
   explain: "`GROUP BY user_id` makes one row per user, and `COUNT(*)` counts the rows in each group."
+
+# ---- SQL playground: real queries against a sample retire-time database ----
+- after: "The Four SQL Operations"
+  type: sql
+  q: "**Write a real query.** Show the `ticker` and `shares` of every position owned by user `u1`, sorted by ticker (A to Z)."
+  starter: "SELECT *\nFROM positions;"
+  solution: "SELECT ticker, shares\nFROM positions\nWHERE user_id = 'u1'\nORDER BY ticker;"
+  ordered: true
+  hint: "You need three clauses: which columns (`SELECT`), which rows (`WHERE user_id = 'u1'`), and the order (`ORDER BY`)."
+  explain: "`SELECT ticker, shares FROM positions WHERE user_id = 'u1' ORDER BY ticker;` Text values like `'u1'` go in single quotes."
+
+- after: "Lab 2"
+  type: sql
+  q: "**Total invested per user.** For positions with more than 0 shares, show each `user_id` and the total of `shares * avg_cost`, biggest total first."
+  starter: "SELECT user_id, \nFROM positions\n"
+  solution: "SELECT user_id, SUM(shares * avg_cost) AS total_invested\nFROM positions\nWHERE shares > 0\nGROUP BY user_id\nORDER BY total_invested DESC;"
+  ordered: true
+  hint: "`SUM(shares * avg_cost)` with `GROUP BY user_id`. Filter with `WHERE` before grouping, and sort with `ORDER BY … DESC`."
+  explain: "`WHERE` drops the zero-share rows first, `GROUP BY` makes one row per user, `SUM` adds up each group, and `DESC` puts the biggest first."
+
+- after: "Lab 3"
+  type: sql
+  q: "**Use a JOIN.** Show each owner's `email` next to the `ticker` and `shares` of their positions. Skip positions with 0 shares, and sort by email, then ticker."
+  starter: "SELECT profiles.email, positions.ticker, positions.shares\nFROM positions\n"
+  solution: "SELECT profiles.email, positions.ticker, positions.shares\nFROM positions\nJOIN profiles ON positions.user_id = profiles.id\nWHERE positions.shares > 0\nORDER BY profiles.email, positions.ticker;"
+  ordered: true
+  hint: "Add `JOIN profiles ON positions.user_id = profiles.id`, then `WHERE` and `ORDER BY profiles.email, positions.ticker`."
+  explain: "The `ON` clause connects each position's `user_id` to the matching profile's `id`, so one result row can hold data from both tables."
+
+- after: "Lab 3"
+  type: sql
+  q: "**LEFT JOIN challenge.** List the `email` of every user who has **no positions at all**."
+  starter: "SELECT profiles.email\nFROM profiles\n"
+  solution: "SELECT profiles.email\nFROM profiles\nLEFT JOIN positions ON positions.user_id = profiles.id\nWHERE positions.id IS NULL;"
+  ordered: false
+  hint: "A `LEFT JOIN` keeps every profile, even ones with no matching position. For those, the position columns are `NULL`."
+  explain: "`LEFT JOIN … WHERE positions.id IS NULL` finds the profiles with nothing on the other side. A plain (inner) `JOIN` would drop them entirely. (`WHERE id NOT IN (SELECT user_id FROM positions)` also works.)"

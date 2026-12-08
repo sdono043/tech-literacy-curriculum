@@ -117,12 +117,20 @@ const { data } = await supabase
 
 Both look similar at this level. The divergence appears when the query gets more complex.
 
-**Firestore limitation — no compound queries across collections:**
+**Firestore limitation — no JOINs and no GROUP BY:**
 ```javascript
-// THIS IS NOT POSSIBLE IN FIRESTORE:
-// Get each user's total portfolio value across all users
-// You cannot JOIN, GROUP BY, or aggregate across documents
+// Firestore CAN return a single total over the documents a query matches:
+import { getAggregateFromServer, sum, count } from 'firebase/firestore';
+const totals = await getAggregateFromServer(collection(db, 'positions'),
+  { positions: count(), shares: sum('shares') });
+
+// What it CANNOT do in one query:
+// - group the totals per user (no GROUP BY)
+// - pull each user's email from another collection (no JOIN)
+// - sum a calculated value like shares * avg_cost (only stored fields)
 ```
+
+Firestore's `count()`, `sum()` and `average()` aggregation queries return one number per query. A per-user breakdown, a value combined from two collections, or a sum of a calculated field still has to be assembled by your own code.
 
 **Supabase SQL — the same query:**
 ```sql
@@ -136,7 +144,7 @@ GROUP BY profiles.id, profiles.email
 ORDER BY total_invested DESC;
 ```
 
-This is a real query from retire-time's `admin_get_analytics()` function. It would require multiple Firestore requests, client-side aggregation, and significant application logic to replicate — and would not scale.
+This is a real query from retire-time's `admin_get_analytics()` function. In Firestore it would take one aggregation query per user (or storing a pre-computed `total_invested` field on every position and keeping it up to date), plus a separate read of each user's email, all stitched together in application code.
 
 ### 4. Authenticate a User
 
@@ -165,7 +173,7 @@ Both are similar in developer experience. Firebase Auth has had longer to mature
 | Dimension | Firestore | Supabase |
 |---|---|---|
 | **Data model** | Documents in collections (JSON, no schema) | Tables with typed columns (SQL) |
-| **Querying** | Limited: simple filters, one collection at a time | Full SQL: JOINs, GROUP BY, aggregates, CTEs |
+| **Querying** | Filters, sorting, and single totals (`count`, `sum`, `average`); no JOINs or GROUP BY | Full SQL: JOINs, GROUP BY, aggregates, CTEs |
 | **Schema enforcement** | None — any fields, any types | Strict — declared columns, type checking |
 | **Real-time updates** | First-class: `onSnapshot()` for live listeners | Available: Supabase Realtime channels |
 | **Security model** | Firestore Security Rules (custom DSL) | Row Level Security (SQL policies) |
@@ -187,7 +195,7 @@ Both are similar in developer experience. Firebase Auth has had longer to mature
 
 ## Where Supabase Wins
 
-**Complex queries.** This is the clearest win and it's decisive for financial applications. Firestore cannot do the aggregation queries in `admin_get_analytics()`: GROUP BY, SUM, JOIN, COUNT — all of these require multiple trips to Firestore and client-side logic. In Supabase, it's one SQL query.
+**Complex queries.** This is the clearest win and it's decisive for financial applications. Firestore can count or total the documents a single query matches, but the queries in `admin_get_analytics()` need GROUP BY and JOINs: totals *per user*, rankings *per ticker*, emails from another table. In Firestore that means many queries plus client-side logic. In Supabase, it's one SQL query.
 
 **Relational data.** When a position belongs to a user, a user has retirement plans, and plans reference goals — that's a relational data model. Firestore technically supports sub-collections and document references, but querying across them requires multiple round trips and cannot be done in a single consistent transaction. PostgreSQL handles this natively.
 
@@ -227,7 +235,7 @@ If you have a Firestore application and want to move to Supabase:
 1. **Create a user record** after sign-in. Note: Firestore requires a client-side write; Supabase triggers a server-side insert automatically.
 2. **Write a security rule** that lets users read only their own rows. Note: compare the Firestore DSL syntax vs. Supabase SQL syntax.
 3. **Query positions where shares > 0, sorted by value descending.** Note: at this level the APIs look similar.
-4. **Count total positions across all users.** Note: Firestore cannot do this in one query; Supabase can.
+4. **Count positions per user, with each user's email.** Note: Firestore can count *all* positions in one aggregation query (`count()`), but a count per user with emails needs GROUP BY and a JOIN — one SQL query in Supabase, many queries plus code in Firestore.
 
 **Discussion Prompts:**
 - After doing task 4, which result do you trust more — the one that happened in one database query, or the one assembled from multiple client-side reads? Why?
@@ -237,7 +245,7 @@ If you have a Firestore application and want to move to Supabase:
 ## Assessment / Checklist (Learner Self-Check)
 
 - I can explain the fundamental difference between a document database and a relational database
-- I can explain why Firestore cannot perform GROUP BY or JOIN across collections
+- I can explain what Firestore's aggregation queries can do (single counts and totals) and why it still can't do GROUP BY or JOIN
 - I can write both a Firestore security rule and a Supabase RLS policy for the same access pattern
 - I can explain three situations where Firestore is the better choice
 - I can explain three situations where Supabase/PostgreSQL is the better choice

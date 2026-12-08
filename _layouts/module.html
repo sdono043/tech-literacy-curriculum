@@ -154,6 +154,10 @@ body_class: is-module
 <script id="vt-glossary" type="application/json">{{ site.data.glossary | jsonify }}</script>
 {%- if practice %}
 <script id="vt-practice" type="application/json">{{ practice | jsonify }}</script>
+{%- assign has_sql = practice | where: "type", "sql" | size -%}
+{%- if has_sql > 0 %}
+<script src="{{ '/assets/js/sql-lab.js' | relative_url }}" defer></script>
+{%- endif %}
 <script src="{{ '/assets/js/practice.js' | relative_url }}" defer></script>
 {%- endif %}
 <script>window.VT_GLOSSARY_URL = {{ '/glossary.html' | relative_url | jsonify }}; window.VT_BASEURL = {{ site.baseurl | default: '' | jsonify }};</script>

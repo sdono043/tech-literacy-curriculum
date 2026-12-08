@@ -83,3 +83,31 @@
     - { t: "It skips users with NULL values", why: "`COUNT(*)` counts every row. `NULLIF` is about the denominator being zero." }
   answer: 1
   explain: "`NULLIF(x, 0)` turns 0 into NULL, and dividing by NULL gives NULL rather than crashing. A brand-new project with no users won't break the dashboard."
+
+# ---- SQL playground: real queries against a sample retire-time database ----
+- after: "Dormant Users"
+  type: sql
+  q: "**Count dormant users.** \"Today\" is 2026-12-01, so 90 days ago is about `'2026-09-01'`. Count users whose `last_sign_in` is before that date. (Never-signed-in users shouldn't count.)"
+  starter: "SELECT COUNT(*) AS dormant\nFROM profiles\n"
+  solution: "SELECT COUNT(*) AS dormant\nFROM profiles\nWHERE last_sign_in < '2026-09-01'\n  AND last_sign_in IS NOT NULL;"
+  ordered: true
+  hint: "`WHERE last_sign_in < '2026-09-01'`. In the real app you'd write `NOW() - INTERVAL '90 days'`; here we use a fixed date."
+  explain: "Two users: Ben and Dev. Fay has never signed in (`NULL`), so she's not dormant — she's a ghost."
+
+- after: "Ghost Users"
+  type: sql
+  q: "**Find the ghosts.** List the `email` of every user with **no positions and no retirement plans**."
+  starter: "SELECT email\nFROM profiles\nWHERE "
+  solution: "SELECT email\nFROM profiles\nWHERE id NOT IN (SELECT user_id FROM positions)\n  AND id NOT IN (SELECT user_id FROM retirement_plans);"
+  ordered: false
+  hint: "Check both tables: `id NOT IN (SELECT user_id FROM positions)` and the same for `retirement_plans`."
+  explain: "Eli and Fay signed up and never got any value — an activation problem. `NOT EXISTS (…)` or two `LEFT JOIN`s with `IS NULL` work too."
+
+- after: "Top Content"
+  type: sql
+  q: "**Top tickers.** Show each `ticker` and how many **different users** hold it (`holders`), most holders first. Break ties alphabetically by ticker."
+  starter: "SELECT ticker, \nFROM positions\n"
+  solution: "SELECT ticker, COUNT(DISTINCT user_id) AS holders\nFROM positions\nGROUP BY ticker\nORDER BY holders DESC, ticker;"
+  ordered: true
+  hint: "`COUNT(DISTINCT user_id)`, `GROUP BY ticker`, then `ORDER BY holders DESC, ticker`."
+  explain: "AAPL is held by 3 users and VTI by 2. Counting *distinct* users shows breadth of interest, so one big account can't dominate."

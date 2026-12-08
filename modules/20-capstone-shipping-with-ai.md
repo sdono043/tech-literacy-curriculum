@@ -8,7 +8,7 @@
 **Prerequisite:** Modules 1–19 (this module assumes their vocabulary)
 **Leads into:** The learner's own continued building
 
-**Sequencing note:** This is the finale. Modules 1–12 taught the *parts* of a modern app. This
+**Sequencing note:** This is the finale. Modules 1–19 taught the *parts* of a modern app. This
 one teaches the **workflow** that lets someone with no engineering background actually build and
 ship one — by directing an AI coding agent, reviewing its work, and shipping through pull
 requests. It's the module that turns the curriculum from "understanding tech" into "producing
@@ -73,21 +73,21 @@ You can meaningfully review a change you couldn't have written:
 - Read the **PR description**: does it claim to do what you asked, and only that?
 - Skim **"Files changed"**: are the touched files the ones you'd expect? A privacy change touching
   the payments file is a flag.
-- Ask the **"what if"** questions this curriculum trained: *Is the secret still server-side (M7)?
-  Does this still escape user input (M8)? Does it store less, not more (M10)?*
+- Ask the **"what if"** questions this curriculum trained: *Is the secret still server-side (Module 8)?
+  Does this still escape user input (Module 17)? Does it store less, not more (Module 12)?*
 - Push back in plain language. "Won't this send the email after the response?" is a review comment
-  that caught a real class of bug (M4).
+  that caught a real class of bug (Module 8).
 
 ### Verify, don't trust (the habit that recurs most)
 
 "It's fixed" is a hypothesis, not a fact. This curriculum hammered verification because the
 project did:
 
-- A function returned success but the email never sent — **verified** by the absent log line (M4).
+- A function returned success but the email never sent — **verified** by the absent log line (Module 8).
 - A fix was "shipped" but you saw the old version — it was a **stale cache**, confirmed by
-  checking a fresh context (M9); another time a fix truly **hadn't** reached `main` due to merge
-  order (M3). *Same symptom, opposite causes — only verification tells them apart.*
-- An "outage: all clear" banner was **cross-checked** against the utility's own map (M2).
+  checking a fresh context (Module 9); another time a fix truly **hadn't** reached `main` due to merge
+  order (Module 3). *Same symptom, opposite causes — only verification tells them apart.*
+- An "outage: all clear" banner was **cross-checked** against the utility's own map (Module 2).
 
 The reviewer's job is to verify the claim against **ground truth**, every time.
 
@@ -95,7 +95,7 @@ The reviewer's job is to verify the claim against **ground truth**, every time.
 
 Real products run on feedback. `windsor-swan` had a feedback widget, and "process feedback" became
 a repeatable routine: read each item, **ignore noise/tests**, check whether it's *already fixed*
-(often it was — stale cache, M9), fix what's real through a PR, and then **mark the item done** so
+(often it was — stale cache, Module 9), fix what's real through a PR, and then **mark the item done** so
 the next cycle skips it. The marking matters: without a durable "done" signal, you either lose
 track or redo work. (Here, handled items were labeled `feedback-processed` so later cycles skipped
 them.) A loop without a memory isn't a loop — it's a treadmill.
@@ -116,16 +116,16 @@ This curriculum is, underneath, a set of reusable instincts. The capstone is whe
 
 | Trap | The habit that defeats it | Module |
 |---|---|---|
-| "I pushed it" ≠ "it's live" | Check it's merged to `main` and deployed | 3 |
-| Work after the response is lost | Finish the important work *before* responding | 4 |
+| "I pushed it" ≠ "it's live" | Check it's merged to `main` and deployed | 3, 16 |
+| Work after the response is lost | Finish the important work *before* responding | 8 |
 | "Saved" ≠ "readable" | Verify the data's **shape**, read it back | 5 |
-| A client-side check isn't security | Enforce on the server | 6 |
-| Not all "keys" are secret | Public vs. private; secrets stay server-side | 7 |
-| Input can become code | Escape output, constrain input | 8 |
-| "It's not showing" | Fresh context first: stale cache vs. failed deploy | 9 |
-| Collecting everything | Minimize; enforce a privacy floor | 10 |
-| Re-running an import duplicates | Make it idempotent; verify counts | 11 |
-| "Just send the email" | Transactional vs. opt-in; easy unsubscribe | 12 |
+| A client-side check isn't security | Enforce on the server | 7, 13 |
+| Not all "keys" are secret | Public vs. private; secrets stay server-side | 2, 8 |
+| Input can become code | Escape output, constrain input | 17 |
+| "It's not showing" | Fresh context first: stale cache vs. failed deploy | 9, 16 |
+| Collecting everything | Minimize; enforce a privacy floor | 12 |
+| Re-running an import duplicates | Make it idempotent; verify counts | 18 |
+| "Just send the email" | Transactional vs. opt-in; easy unsubscribe | 19 |
 | "It's fixed" | Verify against ground truth | all |
 
 ## Capstone Project: Build and Ship Something Real
@@ -138,22 +138,22 @@ page with RSVPs; a personal "links" dashboard; a simple sign-up sheet with admin
 
 **Requirements (hit each, however small):**
 
-1. **Ship it** on a real host via the branch → PR → merge → deploy loop (M3), ideally on your own
-   domain (M1).
-2. Include at least one **backend action** (a form that writes data), done server-side (M4) to a
-   **database** you modeled (M5).
+1. **Ship it** on a real host via the branch → PR → merge → deploy loop (Module 3), ideally on your own
+   domain (Module 1).
+2. Include at least one **backend action** (a form that writes data), done server-side (Module 8) to a
+   **database** you modeled (Module 5).
 3. Have **two kinds of user** (e.g., visitor vs. admin) with the authN/authZ line drawn correctly,
-   and be honest about any **deterrent-only** gate (M6).
-4. Keep every **secret server-side** and verify from the browser that none leaks (M2, M7).
+   and be honest about any **deterrent-only** gate (Modules 7 and 13).
+4. Keep every **secret server-side** and verify from the browser that none leaks (Modules 2 and 8).
 5. **Escape and validate** every user-supplied field; test one benign XSS probe against your own
-   app (M8).
+   app (Module 17).
 6. Make it an installable **PWA** if it fits, and write one sentence telling users how to get the
-   latest version (M9).
-7. **Minimize data**; if you show any aggregate, protect small groups (M10).
-8. If you import any existing data, make the import **idempotent** and verify it (M11).
+   latest version (Module 9).
+7. **Minimize data**; if you show any aggregate, protect small groups (Module 12).
+8. If you import any existing data, make the import **idempotent** and verify it (Module 18).
 9. If it notifies anyone, get the **transactional/opt-in** line right with an unsubscribe where
-   needed (M12).
-10. Keep a **project doc** capturing your key decisions and *why* (the M13 memory habit), and run
+   needed (Module 19).
+10. Keep a **project doc** capturing your key decisions and *why* (the project-memory habit from this module), and run
     one **feedback cycle** (collect → act → mark done).
 
 **Deliverables:** the live URL, the repository with its PR history, and a one-page write-up:

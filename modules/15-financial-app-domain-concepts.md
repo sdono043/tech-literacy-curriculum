@@ -119,7 +119,7 @@ The price alert system in retire-time spans three layers:
 
 3. **Delivery layer**: The Edge Function fetches current prices from Yahoo Finance's chart API, compares each price to the stored thresholds, and sends a Web Push notification for any threshold crossed. Expired subscriptions (HTTP 410 responses from the push service) are cleaned up automatically.
 
-The market hours constraint matters: price data outside trading hours is stale (the market is closed), and push notifications at 3 AM for a price that hasn't changed are noise. The cron expression `0,15,30,45 9-15 * * 1-5` runs only during the relevant window, with an edge case handled for the 4:00 PM close.
+The market hours constraint matters: price data outside trading hours is stale (the market is closed), and push notifications at 3 AM for a price that hasn't changed are noise. The cron expression `*/15 14-21 * * 1-5` runs only during that window. pg_cron reads hours in **UTC**, so 14–21 UTC is 9am–4pm Eastern in winter (Module 11 explains the conversion and the daylight-saving catch).
 
 ### Compound Growth: Retirement Projections
 
