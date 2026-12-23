@@ -29,6 +29,8 @@ By the end of this module, a learner should be able to:
 7. Explain **DNS propagation** — why changes aren't instant, and what's actually happening while you wait
 8. Diagnose a "DNS check unsuccessful" error on a hosting platform and identify the likely cause
 9. Recognize when a default/auto-generated DNS record from a registrar could silently conflict with an intended configuration, and know how the exact-match-overrides-default behavior resolves it — even when the platform won't let you delete the default outright
+10. Explain what an **AAAA record** is and why leftover ones can send some visitors to the wrong place
+11. Plan a move of a live site to a new web host: what to change, what to leave alone, and how to undo it
 
 ## Core Concepts
 
@@ -75,6 +77,19 @@ A root/apex domain (vet-tech.org, no subdomain) needs **A records**, not a CNAME
 
 **Key insight for learners:** these four IPs are shared by an enormous number of unrelated GitHub Pages sites. That's not a conflict — one IP address can serve millions of different sites simultaneously. Disambiguation happens at the *hostname* level (via the HTTP Host header / TLS SNI), not the IP level. This connects directly back to the Network tab / headers module.
 
+### AAAA Records — the same job, with a newer kind of address
+
+An **AAAA record** (say "quad A") does exactly what an A record does, but it points to an **IPv6** address instead of an IPv4 one.
+
+| Record | Points to | Example |
+|---|---|---|
+| **A** | An IPv4 address | `185.199.108.153` |
+| **AAAA** | An IPv6 address | `2606:50c0:8000::153` |
+
+IPv4 only has room for about 4.3 billion addresses, and the internet outgrew it. IPv6 addresses are four times as long, which is where the four A's come from. Both kinds are in use today, so a domain can have A records, AAAA records, or both. A site with only A records still works for nearly everyone.
+
+**Key insight for learners:** if a name has both kinds, a visitor's device may use either one. When you change where a domain points, check for AAAA records too. If you update the A records and leave old AAAA records behind, some visitors will keep landing on the old host while everything looks fine to you.
+
 ### CNAME Records — pointing a subdomain at another hostname
 
 A CNAME record says "this name is really just an alias for that other name." Subdomains like www.vet-tech.org use a CNAME instead of an A record:
@@ -108,6 +123,67 @@ CAA (Certification Authority Authorization) records restrict *which* certificate
 
 DNS records are cached ("TTL," or time-to-live) by resolvers all over the internet. When a record changes, it doesn't update everywhere instantly — different resolvers refresh at different times, based on the TTL value set on the record (in this lab, TTL was set to 60 seconds, which is short/aggressive; some providers default much higher). This is why a hosting platform's "DNS check" can fail immediately after a change and then succeed minutes later without you doing anything else.
 
+### Moving a Live Site to a New Host — change the answer, not the name
+
+The lab below points a domain at a site for the first time. Sooner or later you'll meet the other version: the site is already live, people are using it, and you want it served from somewhere else.
+
+This section comes from a real move in December 2026. A class-reunion website went from GitHub Pages to Vercel, while its sign-ups and chat stayed in a Firebase database. The address people typed never changed. Only the DNS host's answer did:
+
+**Before the move:**
+
+```mermaid
+flowchart LR
+  v["<b>Visitor</b>"]
+  d["<b>DNS host</b><br/>answers: old host"]
+  o["<b>Old host</b><br/>serves the site"]
+  n["<b>New host</b><br/>a tested copy, waiting"]
+  b[("<b>Database</b>")]
+  v -- "where is it?" --> d
+  v == "get the pages" ==> o
+  v -. "no visitors yet" .- n
+  v -- "load and save data" --> b
+```
+
+**After the move:**
+
+```mermaid
+flowchart LR
+  v["<b>Visitor</b>"]
+  d["<b>DNS host</b><br/>answers: new host"]
+  o["<b>Old host</b><br/>left on for now"]
+  n["<b>New host</b><br/>serves the site"]
+  b[("<b>Database</b><br/>did not move")]
+  v -- "where is it?" --> d
+  v -. "a few late visitors" .-> o
+  v == "get the pages" ==> n
+  v -- "load and save data" --> b
+```
+
+*Moving hosts changes one answer. The name, the registrar, the DNS host and the database all stay where they are.*
+
+**The safe order:**
+
+1. **Put a copy on the new host.** It gets its own temporary address, and the live site isn't affected.
+2. **Test the copy at that temporary address.** Some things may not work until the real name points there. In this move, Google sign-in only accepted the real domain.
+3. **Add your domain on the new host,** and choose whether the root or `www` is the main address. The other one should redirect to it.
+4. **Save the old DNS records.** A screenshot is enough. It's your undo button.
+5. **Change only the website's records:** A, AAAA and the `www` CNAME. Use the exact values the new host gives you.
+6. **Leave everything else alone.** MX and TXT records often run the domain's email. Changing the nameservers replaces the whole set of records, not just the website's.
+7. **Wait, then check from more than one network,** such as home Wi-Fi and a phone with Wi-Fi off.
+8. **Keep the old host running for a day or two.** Some visitors will still be sent there.
+
+**What didn't just work:**
+
+- **The new host made `www` the main address by default.** Sign-in was set up for the root domain, so the redirect had to be flipped before the switch.
+- **The change showed up in pieces.** The new host soon saw the root domain's new address but was still getting the old answer for `www`. Meanwhile, a phone on home Wi-Fi kept reaching the old site, even though the new one was already up.
+- **Both copies looked the same,** so opening the home page proved nothing. What settled it was a page that existed only on the new host: a 404 meant "still the old host."
+
+**You can shorten the wait.** Saved answers last as long as the TTL. If your DNS host lets you, lower the TTL on those records a day or so before the move, then raise it again afterward. Lowering it at the last minute doesn't help, because resolvers have already saved the old answer with the old TTL.
+
+**Expect a possible security warning.** The new host may not be able to get an HTTPS certificate until the domain points to it, so a short gap right after the switch is normal.
+
+**To undo the move,** put the old records back. That takes time to spread too, which is one more reason to leave the old host running.
+
 ## Lab: Point a Real Domain at a Real Site
 
 **Goal:** Take a purchased domain and correctly configure it to serve an existing site (in this case, a GitHub Pages site), while identifying and resolving a default-record conflict along the way.
@@ -137,10 +213,12 @@ DNS records are cached ("TTL," or time-to-live) by resolvers all over the intern
 
 - I can explain the difference between a registrar, a DNS host, and a web host
 - I can explain why a root/apex domain uses A records instead of a CNAME
+- I can explain the difference between an A record and an AAAA record
 - I can explain what a CNAME record does and correctly configure one for a subdomain
 - I can explain what a wildcard DNS record is and state the exact-match-wins precedence rule
 - I can explain what a CAA record restricts
 - I can explain why DNS changes take time to propagate rather than applying instantly
+- I can list the safe order for moving a live site to a new host, and which DNS records to leave alone
 - I can audit an existing DNS configuration for conflicting default records and know that overriding (not deleting) is often how the platform expects this to be resolved
 
 ## Notes for Curriculum Build-Out (Next Steps)
@@ -150,3 +228,4 @@ DNS records are cached ("TTL," or time-to-live) by resolvers all over the intern
 - Consider extending this module later with an email-DNS lab (MX/SPF/DKIM records) as a natural follow-on, since those introduce the Priority field this lab intentionally left blank
 - This module now precedes Module 2 (Network & Application Security Literacy) in the sequence — update any repo README index to reflect Module 1 (DNS) → Module 2 (Network/AppSec) ordering
 - Source session used for this draft: purchase and configuration of vet-tech.org (Vercel registrar/DNS) pointed at a GitHub Pages site (sdono043.github.io), including discovery and resolution of a default wildcard ALIAS record conflict
+- Source for "Moving a Live Site to a New Host": moving a class-reunion website from GitHub Pages to Vercel, December 2026
