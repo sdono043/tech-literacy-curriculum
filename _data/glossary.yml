@@ -10,6 +10,11 @@
   def: "A DNS entry that points a domain name at a specific IP address — the \"street address\" of the server that hosts the site."
   module: modules/01-dns-domain-configuration.md
 
+- term: AAAA record
+  aliases: [AAAA records]
+  def: "The same as an A record, but for the newer, longer kind of internet address (IPv6). Said out loud as \"quad A.\""
+  module: modules/01-dns-domain-configuration.md
+
 - term: ALIAS record
   aliases: [ALIAS records, ANAME]
   def: "A DNS entry some providers offer to act like a CNAME at the root of a domain, where a real CNAME isn't allowed."

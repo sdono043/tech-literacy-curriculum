@@ -22,6 +22,17 @@
   answer: 1
   explain: "A CNAME says \"this name is *only* an alias for that one.\" The root can't be only an alias, because it has to carry the domain's own NS and SOA records. So the root uses A records (or an ALIAS, where offered)."
 
+- after: "AAAA Records"
+  type: choice
+  q: "You moved your site to a new host and updated the A records. It loads fine for you, but a few visitors still get the old site days later. What should you check first?"
+  options:
+    - { t: "Whether the domain needs to be bought again", why: "The registrar only records who owns the name. That didn't change." }
+    - "Whether old AAAA records still point to the old host"
+    - { t: "Whether those visitors have the wrong password", why: "They're reaching the wrong server, before any sign-in happens." }
+    - { t: "Whether the A records should be CNAMEs", why: "The root can't use a CNAME, and the A records already work for you." }
+  answer: 1
+  explain: "Devices that use IPv6 follow AAAA records instead of A records. If the old ones are still there, those visitors keep going to the old host. After several days, saved answers have usually expired, so waiting longer won't fix it."
+
 - after: "CNAME Records"
   type: text
   q: "Your GitHub username is `jsmith-dev`. Type the **Value** for the `www` CNAME record."
@@ -66,6 +77,32 @@
     - { t: "Buy the domain from a different registrar", why: "The registrar isn't the problem; propagation takes time everywhere." }
   answer: 1
   explain: "Resolvers cache DNS answers for the record's TTL. Changes reach everyone over minutes to hours. An early failed check is expected, not a mistake."
+
+- after: "Moving a Live Site"
+  type: order
+  q: "You're moving a live site to a new host. Put the steps in a safe order."
+  steps:
+    - "Put a copy of the site on the new host"
+    - "Test the copy at its temporary address"
+    - "Add your domain on the new host"
+    - "Screenshot the current DNS records"
+    - "Change the A, AAAA and `www` CNAME records"
+    - "Check the site from more than one network"
+    - "Turn off the old host after a day or two"
+  explain: "Everything before the DNS change is invisible to visitors, so that's when to find problems. The old host goes last because some people are still being sent there."
+
+- after: "Moving a Live Site"
+  type: sort
+  q: "You're only moving the website. Which DNS records do you change?"
+  buckets: ["Change it", "Leave it alone"]
+  items:
+    - { t: "A records for the root domain", b: 0 }
+    - { t: "The `www` CNAME", b: 0 }
+    - { t: "AAAA records pointing to the old host", b: 0 }
+    - { t: "MX records", b: 1 }
+    - { t: "NS (nameserver) records", b: 1 }
+    - { t: "TXT records used for email", b: 1 }
+  explain: "A, AAAA and the `www` CNAME say where the website is. MX and some TXT records run email, and NS records decide who answers for the whole domain."
 
 - after: "Steps"
   type: order

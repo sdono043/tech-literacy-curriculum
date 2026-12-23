@@ -23,7 +23,7 @@ Modules are sequenced but not strictly linear — each has explicit prerequisite
 
 No prerequisites. Start here.
 
-1. [DNS & Domain Configuration](modules/01-dns-domain-configuration.md) — Registrars, DNS records, A/CNAME/ALIAS/CAA, wildcards, propagation. Built from purchasing vet-tech.org and pointing it at GitHub Pages.
+1. [DNS & Domain Configuration](modules/01-dns-domain-configuration.md) — Registrars, DNS records, A/AAAA/CNAME/ALIAS/CAA, wildcards, propagation, and moving a live site to a new host. Built from purchasing vet-tech.org and pointing it at GitHub Pages.
 2. [Network & Application Security Literacy](modules/02-network-appsec-literacy.md) — Chrome DevTools Network tab, TLS certificate chains, API traffic isolation, and auditing your own app for exposed secrets.
 3. [Git & GitHub — Version Control](modules/03-git-github-version-control.md) — How code gets tracked, shared, and reviewed. Branches, commits, pull requests, and GitHub Pages auto-deploy.
 4. [Frontend Fundamentals — HTML, CSS, JavaScript](modules/04-frontend-fundamentals.md) — How browsers render pages. HTML structure, CSS tokens and dark mode, JavaScript interactivity, responsive layout.
